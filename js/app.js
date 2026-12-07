@@ -20,6 +20,7 @@
       comments: [],
       phrases: [],
       songs: [],
+      padlet: { enabled: false, boardId: CONFIG.PADLET_BOARD_ID, liveUrl: CONFIG.PADLET_BOARD_URL },
       settings: { currentStage: 1, votingOpen: true, notice: '' },
     },
     expandedComments: new Set(),
@@ -217,6 +218,11 @@
       comments: Array.isArray(d.comments) ? d.comments : [],
       phrases: Array.isArray(d.phrases) ? d.phrases : [],
       songs: Array.isArray(d.songs) ? d.songs : [],
+      padlet: d.padlet || {
+        enabled: false,
+        boardId: CONFIG.PADLET_BOARD_ID,
+        liveUrl: CONFIG.PADLET_BOARD_URL,
+      },
       settings: {
         currentStage: Number((d.settings && d.settings.currentStage) || 1),
         votingOpen: d.settings ? d.settings.votingOpen !== false && d.settings.votingOpen !== 'false' : true,
@@ -286,6 +292,21 @@
       pill.className = `voting-pill ${open ? 'is-open' : 'is-closed'}`;
       pill.textContent = open ? '투표 진행 중' : '투표 마감됨';
     });
+
+    const padlet = state.data.padlet || {};
+    const pPill = el('padletStatusPill');
+    const pBtn = el('openPadletBoardBtn');
+    if (pPill) {
+      const connected = state.mode === 'live' && padlet.enabled;
+      pPill.classList.toggle('is-connected', Boolean(connected));
+      pPill.textContent = connected
+        ? `📌 ${padlet.boardTitle || '패들렛 보드'} 실시간 연동`
+        : '📌 패들렛 보드 연결 대기';
+    }
+    if (pBtn) {
+      const boardHref = safeUrl(padlet.liveUrl) || CONFIG.PADLET_BOARD_URL;
+      pBtn.href = boardHref;
+    }
   }
 
   /* ── 탭 전환 ────────────────────────────────────────────────────────────── */
@@ -375,6 +396,11 @@
               <span>💬</span>
               <span>댓글 ${postComments.length}</span>
             </button>
+            ${
+              safeUrl(post.padletUrl)
+                ? `<a class="post-padlet-link" href="${escapeHtml(safeUrl(post.padletUrl))}" target="_blank" rel="noopener noreferrer">📌 패들렛 ↗</a>`
+                : ''
+            }
           </div>
 
           <div class="post-comments-box${showComments ? '' : ' hidden'}" id="comments-box-${escapeHtml(post.id)}">
@@ -715,6 +741,10 @@
     // 상단 연결 배지 & 재연결
     el('connectionBadge').addEventListener('click', refreshAll);
     el('retryConnectBtn').addEventListener('click', refreshAll);
+    el('refreshFeedBtn').addEventListener('click', async () => {
+      await refreshAll();
+      showToast('피드를 새로고침했어요!');
+    });
 
     // 스태프 등록 & 관리자 버튼
     el('staffPassBtn').addEventListener('click', openProfileModal);

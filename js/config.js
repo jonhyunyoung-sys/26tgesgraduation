@@ -13,8 +13,10 @@
     SITE_TITLE: '2026 6학년 졸업 영상 제작소',
     SITE_SUBTITLE: '우리가 직접 만드는 마지막 영화 🎬',
     SCHOOL_NAME: '태강삼육초등학교',
+    PADLET_BOARD_ID: 's0266fhgd2uor9dsy0ek',
+    PADLET_BOARD_URL: 'https://padlet.com/TGES/padlet-s0266fhgd2uor9dsy0ek',
 
-    CLASSES: ['6-1', '6-2', '6-3', '6-4', '6-5', '6-6', '선생님'],
+    CLASSES: ['6-1', '6-2', '6-3', '6-4', '6-5', '6-6', '6-7', '6-8', '선생님'],
 
     AVATARS: ['🎬', '📸', '🎵', '🦊', '🐱', '🐶', '🐼', '🐰', '🦁', '🐥', '🌟', '🎓'],
 

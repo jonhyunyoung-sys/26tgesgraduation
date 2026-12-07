@@ -438,6 +438,78 @@ textarea {
 }
 
 /* ── SNS 제작 피드 ──────────────────────────────────────────────────────── */
+.padlet-sync-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.padlet-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.padlet-pill {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.padlet-pill.is-connected {
+  background: #fdf2f8;
+  color: #be185d;
+  border: 1px solid #fbcfe8;
+}
+
+.padlet-sync-desc {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.padlet-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.padlet-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  background: #fdf2f8;
+  border: 1px solid #f9a8d4;
+  color: #be185d;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.post-padlet-link {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #be185d;
+  text-decoration: none;
+  background: #fdf2f8;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
 .feed-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
