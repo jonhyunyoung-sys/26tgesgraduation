@@ -1,5 +1,5 @@
 /**
- * 2026 6학년 졸업 영상 제작소 — 프론트엔드 메인 앱 로직
+ * 퇴계스타그램 — 퇴계초 6학년 졸업 영상 제작소 프론트엔드 메인 앱 로직
  */
 (function (global) {
   'use strict';
@@ -15,20 +15,25 @@
     songFilter: 'all',
     clientId: '',
     profile: null, // { className, name, avatar }
+    consent: null, // { version, agreedAt, className, name }
+    consentLocked: false,
     data: {
       posts: [],
       comments: [],
       phrases: [],
       songs: [],
+      reports: [],
+      consentCount: 0,
       padlet: { enabled: false, boardId: CONFIG.PADLET_BOARD_ID, liveUrl: CONFIG.PADLET_BOARD_URL },
       settings: { currentStage: 1, votingOpen: true, notice: '' },
     },
-    expandedComments: new Set(),
-    pendingImage: null, // { base64, mimeType, dataUrl, fileName }
+    rawImageFile: null,
+    selectedFilter: 'none',
+    pendingImage: null,
     pendingAction: null,
   };
 
-  /* ── 유틸리티 & 보안 (XSS 방지) ─────────────────────────────────────────── */
+  /* ── 유틸리티 & 보안 (XSS 방지 + 비속어 1차 필터) ───────────────────────── */
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -36,6 +41,16 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatCaptionHtml(rawText) {
+    const escaped = escapeHtml(rawText);
+    return escaped.replace(/#([가-힣a-zA-Z0-9_]+)/g, '<span class="ig-hashtag">#$1</span>');
+  }
+
+  function containsBannedWord(text) {
+    const normalized = String(text || '').toLowerCase().replace(/\s+/g, '');
+    return CONFIG.BANNED_WORDS.some((word) => normalized.indexOf(word) >= 0);
   }
 
   function safeUrl(url) {
@@ -68,7 +83,7 @@
     const day = Math.floor(hr / 24);
     if (day < 7) return `${day}일 전`;
     const d = new Date(iso);
-    return `${d.getMonth() + 1}.${d.getDate()}`;
+    return `${d.getMonth() + 1}월 ${d.getDate()}일`;
   }
 
   function getLabel(list, id, fallback = '') {
@@ -88,11 +103,11 @@
     container.appendChild(toast);
     setTimeout(() => {
       toast.remove();
-    }, 2800);
+    }, 3000);
   }
 
-  /* ── 클라이언트 ID & 스태프 프로필 ─────────────────────────────────────── */
-  function initClientIdentity() {
+  /* ── 클라이언트 ID · 사전 동의 · 스태프 프로필 ──────────────────────────── */
+  function initConsentAndProfile() {
     let cid = localStorage.getItem(CONFIG.STORAGE_KEYS.CLIENT_ID);
     if (!cid) {
       cid = `stu_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -101,9 +116,9 @@
     state.clientId = cid;
 
     try {
-      const raw = localStorage.getItem(CONFIG.STORAGE_KEYS.PROFILE);
-      if (raw) {
-        const parsed = JSON.parse(raw);
+      const rawProf = localStorage.getItem(CONFIG.STORAGE_KEYS.PROFILE);
+      if (rawProf) {
+        const parsed = JSON.parse(rawProf);
         if (parsed && parsed.name && parsed.className) {
           state.profile = parsed;
         }
@@ -111,7 +126,28 @@
     } catch (_) {
       state.profile = null;
     }
+
+    try {
+      const rawConsent = localStorage.getItem(CONFIG.STORAGE_KEYS.CONSENT);
+      if (rawConsent) {
+        const parsed = JSON.parse(rawConsent);
+        if (parsed && parsed.version === CONFIG.CONSENT_VERSION && parsed.name) {
+          state.consent = parsed;
+        }
+      }
+    } catch (_) {
+      state.consent = null;
+    }
+
     renderProfileButton();
+
+    if (!state.consent) {
+      openConsentModal(true);
+    }
+  }
+
+  function hasValidConsent() {
+    return Boolean(state.consent && state.consent.version === CONFIG.CONSENT_VERSION);
   }
 
   function saveProfile(profile) {
@@ -120,11 +156,16 @@
     renderProfileButton();
   }
 
+  function saveConsent(consentData) {
+    state.consent = consentData;
+    localStorage.setItem(CONFIG.STORAGE_KEYS.CONSENT, JSON.stringify(consentData));
+  }
+
   function renderProfileButton() {
     const avatarEl = el('staffPassAvatar');
     const labelEl = el('staffPassLabel');
     if (state.profile) {
-      avatarEl.textContent = state.profile.avatar || '🎬';
+      avatarEl.textContent = state.profile.avatar || '📸';
       labelEl.textContent = `${state.profile.className} ${state.profile.name}`;
     } else {
       avatarEl.textContent = '👤';
@@ -132,7 +173,13 @@
     }
   }
 
-  function requireProfile(callback) {
+  function requireConsentAndProfile(callback) {
+    if (!hasValidConsent()) {
+      state.pendingAction = callback;
+      openConsentModal(true);
+      showToast('먼저 이용 약속 및 사진 공유 동의서에 서명해 주세요!', true);
+      return;
+    }
     if (state.profile && state.profile.name) {
       callback(state.profile);
       return;
@@ -142,15 +189,78 @@
     showToast('먼저 반과 이름을 등록해 주세요!');
   }
 
-  /* ── 모달 제어 ──────────────────────────────────────────────────────────── */
+  /* ── 모달 제어 & 사전 동의 게이트 ──────────────────────────────────────── */
   function openModal(id) {
     const modal = el(id);
     if (modal) modal.classList.remove('hidden');
   }
 
   function closeModal(id) {
+    if (id === 'consentModal' && state.consentLocked) {
+      showToast('모든 약속에 동의해야 퇴계스타그램을 이용할 수 있어요!', true);
+      return;
+    }
     const modal = el(id);
     if (modal) modal.classList.add('hidden');
+    if (id === 'consentModal') {
+      document.body.classList.remove('consent-locked');
+    }
+  }
+
+  function openConsentModal(locked) {
+    state.consentLocked = Boolean(locked);
+    document.body.classList.toggle('consent-locked', state.consentLocked);
+    el('consentCloseBtn').classList.toggle('hidden', state.consentLocked);
+
+    const itemsWrap = el('consentItemsList');
+    const preChecked = !locked && hasValidConsent();
+
+    itemsWrap.innerHTML = CONFIG.CONSENT_ITEMS.map(
+      (item) => `
+      <label class="consent-item-label${preChecked ? ' is-checked' : ''}">
+        <input type="checkbox" class="consent-checkbox" data-consent-id="${escapeHtml(item.id)}" ${preChecked ? 'checked' : ''} />
+        <div>
+          <div class="consent-item-title">${escapeHtml(item.title)}</div>
+          <div class="consent-item-desc">${escapeHtml(item.desc)}</div>
+        </div>
+      </label>`
+    ).join('');
+
+    const clsVal = (state.profile && state.profile.className) || CONFIG.CLASSES[0];
+    const nameVal = (state.profile && state.profile.name) || '';
+    const avVal = (state.profile && state.profile.avatar) || CONFIG.AVATARS[0];
+
+    el('consentClass').value = clsVal;
+    el('consentName').value = nameVal;
+    el('consentAvatarPicker').innerHTML = CONFIG.AVATARS.map(
+      (av) =>
+        `<button type="button" class="avatar-option${av === avVal ? ' selected' : ''}" data-avatar="${escapeHtml(av)}">${escapeHtml(av)}</button>`
+    ).join('');
+
+    updateConsentFormState();
+    openModal('consentModal');
+  }
+
+  function updateConsentFormState() {
+    const boxes = Array.from(el('consentItemsList').querySelectorAll('.consent-checkbox'));
+    let checkedCount = 0;
+    boxes.forEach((box) => {
+      const label = box.closest('.consent-item-label');
+      if (label) label.classList.toggle('is-checked', box.checked);
+      if (box.checked) checkedCount += 1;
+    });
+
+    const total = CONFIG.CONSENT_ITEMS.length;
+    el('consentProgressText').textContent = `${checkedCount} / ${total} 동의 완료`;
+
+    const cls = el('consentClass').value;
+    const name = el('consentName').value.trim();
+    el('consentSignPreview').textContent = name
+      ? `${cls} ${name} — 위 5가지 약속을 모두 지키며 즐겁게 참여하겠습니다.`
+      : '위 5가지 약속을 모두 지키며 즐겁게 참여하겠습니다.';
+
+    const allChecked = checkedCount === total && name.length > 0;
+    el('consentSubmitBtn').disabled = !allChecked;
   }
 
   function openProfileModal() {
@@ -161,24 +271,24 @@
     classSel.value = (state.profile && state.profile.className) || CONFIG.CLASSES[0];
     nameInput.value = (state.profile && state.profile.name) || '';
 
-    const picker = el('avatarPicker');
-    picker.innerHTML = CONFIG.AVATARS.map(
+    el('avatarPicker').innerHTML = CONFIG.AVATARS.map(
       (av) =>
         `<button type="button" class="avatar-option${av === selectedAvatar ? ' selected' : ''}" data-avatar="${escapeHtml(av)}">${escapeHtml(av)}</button>`
     ).join('');
 
     openModal('profileModal');
-    setTimeout(() => nameInput.focus(), 50);
   }
 
-  /* ── 초기 셀렉트/필터 옵션 채우기 ──────────────────────────────────────── */
+  /* ── 초기 정적 컨트롤 채우기 ────────────────────────────────────────────── */
   function populateStaticControls() {
     el('siteTitle').textContent = CONFIG.SITE_TITLE;
     el('siteSubtitle').textContent = CONFIG.SITE_SUBTITLE;
 
-    el('profileClass').innerHTML = CONFIG.CLASSES.map(
+    const classOptionsHtml = CONFIG.CLASSES.map(
       (c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
     ).join('');
+    el('profileClass').innerHTML = classOptionsHtml;
+    el('consentClass').innerHTML = classOptionsHtml;
 
     el('postCategory').innerHTML = CONFIG.POST_CATEGORIES.filter((c) => c.id !== 'all')
       .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.emoji)} ${escapeHtml(c.label)}</option>`)
@@ -199,6 +309,23 @@
     el('adminStageSelect').innerHTML = CONFIG.STAGES.map(
       (st) => `<option value="${st.id}">${escapeHtml(st.title)}</option>`
     ).join('');
+
+    el('reportReason').innerHTML = CONFIG.REPORT_REASONS.map(
+      (r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`
+    ).join('');
+
+    el('hashtagBar').innerHTML = CONFIG.QUICK_HASHTAGS.map(
+      (tag) => `<button type="button" class="hashtag-chip" data-add-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`
+    ).join('');
+
+    renderPhotoFilterBar();
+  }
+
+  function renderPhotoFilterBar() {
+    el('photoFilterBar').innerHTML = CONFIG.PHOTO_FILTERS.map(
+      (f) =>
+        `<button type="button" class="ig-filter-chip${state.selectedFilter === f.id ? ' active' : ''}" data-photo-filter="${escapeHtml(f.id)}">${escapeHtml(f.label)}</button>`
+    ).join('');
   }
 
   /* ── 데이터 로드 & 전체 렌더링 ─────────────────────────────────────────── */
@@ -218,6 +345,8 @@
       comments: Array.isArray(d.comments) ? d.comments : [],
       phrases: Array.isArray(d.phrases) ? d.phrases : [],
       songs: Array.isArray(d.songs) ? d.songs : [],
+      reports: Array.isArray(d.reports) ? d.reports : [],
+      consentCount: Number(d.consentCount || 0),
       padlet: d.padlet || {
         enabled: false,
         boardId: CONFIG.PADLET_BOARD_ID,
@@ -228,7 +357,7 @@
         votingOpen: d.settings ? d.settings.votingOpen !== false && d.settings.votingOpen !== 'false' : true,
         notice:
           (d.settings && d.settings.notice) ||
-          '우리 손으로 만드는 6학년 졸업 영상! 사진도 올리고 문구·노래에 투표해 주세요 🎬',
+          '퇴계초 6학년 졸업 영상 제작소 퇴계스타그램! 예의와 사진 동의를 지켜 즐겁게 참여해요 🎬',
       },
     };
   }
@@ -255,7 +384,7 @@
 
   function renderAll() {
     renderHero();
-    renderFeedFilters();
+    renderStoryBar();
     renderFeed();
     renderPhraseFilters();
     renderPhrases();
@@ -304,8 +433,7 @@
         : '📌 패들렛 보드 연결 대기';
     }
     if (pBtn) {
-      const boardHref = safeUrl(padlet.liveUrl) || CONFIG.PADLET_BOARD_URL;
-      pBtn.href = boardHref;
+      pBtn.href = safeUrl(padlet.liveUrl) || CONFIG.PADLET_BOARD_URL;
     }
   }
 
@@ -322,12 +450,24 @@
     });
   }
 
-  /* ── 탭 1: 제작 피드 ───────────────────────────────────────────────────── */
-  function renderFeedFilters() {
-    el('feedFilters').innerHTML = CONFIG.POST_CATEGORIES.map(
-      (cat) =>
-        `<button type="button" class="filter-chip${state.feedFilter === cat.id ? ' active' : ''}" data-feed-filter="${escapeHtml(cat.id)}">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</button>`
-    ).join('');
+  /* ── 탭 1: 퇴계스타그램 스토리 바 & 피드 ────────────────────────────────── */
+  function renderStoryBar() {
+    const addStory = `
+      <button type="button" class="ig-story-item is-add" data-story-action="add">
+        <div class="ig-story-ring"><div class="ig-story-inner">＋</div></div>
+        <span class="ig-story-label">내 사진</span>
+      </button>`;
+
+    const catStories = CONFIG.POST_CATEGORIES.map((cat) => {
+      const active = state.feedFilter === cat.id;
+      return `
+        <button type="button" class="ig-story-item${active ? ' is-active' : ''}" data-feed-filter="${escapeHtml(cat.id)}">
+          <div class="ig-story-ring"><div class="ig-story-inner">${escapeHtml(cat.emoji)}</div></div>
+          <span class="ig-story-label">${escapeHtml(cat.label)}</span>
+        </button>`;
+    }).join('');
+
+    el('storyBar').innerHTML = addStory + catStories;
   }
 
   function renderFeed() {
@@ -350,51 +490,48 @@
         const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
         const isLiked = likedBy.includes(state.clientId);
         const postComments = state.data.comments.filter((c) => c.postId === post.id);
-        const showComments = state.expandedComments.has(post.id) || postComments.length > 0;
         const imgSrc = safeUrl(post.imageUrl);
         const driveId = extractDriveFileId(imgSrc);
         const catLabel = getLabel(CONFIG.POST_CATEGORIES, post.category, '📸 소식');
         const secLabel = getLabel(CONFIG.VIDEO_SECTIONS, post.section, '');
 
         return `
-        <article class="post-card" data-post-id="${escapeHtml(post.id)}">
-          <div class="post-head">
-            <div class="post-author">
-              <div class="avatar-circle">${escapeHtml(post.authorAvatar || '🎬')}</div>
-              <div class="author-meta">
-                <div class="author-name-line">
+        <article class="ig-post-card" data-post-id="${escapeHtml(post.id)}">
+          <div class="ig-post-header">
+            <div class="ig-author-left">
+              <div class="ig-avatar-ring">
+                <div class="ig-avatar-inner">${escapeHtml(post.authorAvatar || '📸')}</div>
+              </div>
+              <div class="ig-author-meta">
+                <div class="ig-author-name">
                   <span class="class-pill">${escapeHtml(post.authorClass)}</span>
                   <span>${escapeHtml(post.authorName)}</span>
                 </div>
-                <div class="post-time">${escapeHtml(formatRelativeTime(post.createdAt))}</div>
+                <div class="ig-post-sub">${escapeHtml(catLabel)}${secLabel ? ' · ' + escapeHtml(secLabel) : ''}</div>
               </div>
             </div>
-            <div class="post-tags">
-              <span class="tag-badge">${escapeHtml(catLabel)}</span>
-              ${secLabel ? `<span class="tag-badge is-section">${escapeHtml(secLabel)}</span>` : ''}
+            <div class="ig-header-right">
+              <button type="button" class="ig-report-btn" data-report-post="${escapeHtml(post.id)}" title="부적절한 글 신고하기" aria-label="신고하기">🚨</button>
             </div>
           </div>
 
           ${
             imgSrc
-              ? `<div class="post-photo-wrap" data-lightbox-post="${escapeHtml(post.id)}">
-                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.authorName)}의 졸업 영상 사진" loading="lazy" data-drive-id="${escapeHtml(driveId)}" />
+              ? `<div class="ig-photo-stage" data-dbltap-like="${escapeHtml(post.id)}">
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.authorName)}의 퇴계스타그램 사진" loading="lazy" data-drive-id="${escapeHtml(driveId)}" />
+                  <div class="ig-heart-burst" id="burst-${escapeHtml(post.id)}">❤️</div>
+                  <button type="button" class="ig-zoom-btn" data-lightbox-post="${escapeHtml(post.id)}">크게 보기 🔍</button>
                 </div>`
               : ''
           }
 
-          <div class="post-body">
-            <p class="post-caption">${escapeHtml(post.caption)}</p>
-          </div>
-
-          <div class="post-actions">
-            <button type="button" class="like-btn${isLiked ? ' is-liked' : ''}" data-like-post="${escapeHtml(post.id)}">
+          <div class="ig-action-bar">
+            <button type="button" class="ig-icon-action" data-like-post="${escapeHtml(post.id)}" aria-label="좋아요">
               <span>${isLiked ? '❤️' : '🤍'}</span>
-              <span>응원해요 ${likedBy.length}</span>
             </button>
-            <button type="button" class="comment-toggle-btn" data-toggle-comments="${escapeHtml(post.id)}">
+            <button type="button" class="ig-icon-action" data-focus-comment="${escapeHtml(post.id)}" aria-label="댓글 달기">
               <span>💬</span>
-              <span>댓글 ${postComments.length}</span>
+              <span class="action-count">${postComments.length}</span>
             </button>
             ${
               safeUrl(post.padletUrl)
@@ -403,31 +540,38 @@
             }
           </div>
 
-          <div class="post-comments-box${showComments ? '' : ' hidden'}" id="comments-box-${escapeHtml(post.id)}">
-            ${
-              postComments.length > 0
-                ? `<div class="comment-list">
-                    ${postComments
-                      .map(
-                        (c) => `<div class="comment-item">
-                          <span class="comment-author">${escapeHtml(c.authorAvatar || '💬')} [${escapeHtml(c.authorClass)}] ${escapeHtml(c.authorName)}</span>
-                          <span>${escapeHtml(c.text)}</span>
-                        </div>`
-                      )
-                      .join('')}
-                  </div>`
-                : ''
-            }
-            <form class="comment-form" data-comment-form="${escapeHtml(post.id)}">
-              <input type="text" class="comment-input" maxlength="120" placeholder="응원이나 한마디 남기기..." required />
-              <button type="submit" class="comment-submit">등록</button>
-            </form>
+          <div class="ig-likes-line">좋아요 ${likedBy.length}개</div>
+
+          <div class="ig-caption-box">
+            <span class="ig-caption-author">${escapeHtml(post.authorClass)} ${escapeHtml(post.authorName)}</span>
+            <span class="ig-caption-text">${formatCaptionHtml(post.caption)}</span>
           </div>
+
+          ${
+            postComments.length > 0
+              ? `<div class="ig-comments-wrap">
+                  ${postComments
+                    .map(
+                      (c) => `<div class="ig-comment-row">
+                        <span class="ig-comment-author">${escapeHtml(c.authorClass)} ${escapeHtml(c.authorName)}</span>
+                        <span>${escapeHtml(c.text)}</span>
+                      </div>`
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+
+          <div class="ig-time-ago">${escapeHtml(formatRelativeTime(post.createdAt))}</div>
+
+          <form class="ig-comment-bar" data-comment-form="${escapeHtml(post.id)}">
+            <input type="text" class="ig-comment-input" id="comment-input-${escapeHtml(post.id)}" maxlength="120" placeholder="따뜻한 댓글 달기..." required />
+            <button type="submit" class="ig-comment-submit">게시</button>
+          </form>
         </article>`;
       })
       .join('');
 
-    // Google Drive 이미지 썸네일 실패 시 대체 URL 적용
     grid.querySelectorAll('img[data-drive-id]').forEach((img) => {
       img.addEventListener('error', function onErr() {
         const did = img.getAttribute('data-drive-id');
@@ -481,7 +625,7 @@
             <span class="cinema-badge">${escapeHtml(secLabel)}</span>
             <span class="rank-badge ${rankCls}">${rankText}</span>
             <p class="cinema-caption">“${escapeHtml(phrase.text)}”</p>
-            <span class="cinema-sub">2026 6학년 졸업 기념 영상</span>
+            <span class="cinema-sub">2026 퇴계초 6학년 졸업 기념 영상</span>
           </div>
           <div class="vote-bar-wrap">
             <div class="vote-progress-track">
@@ -577,7 +721,7 @@
       .join('');
   }
 
-  /* ── 탭 4: 제작 현황 & 실시간 1위 조합 ─────────────────────────────────── */
+  /* ── 탭 4: 제작 현황 ────────────────────────────────────────────────────── */
   function topBySection(items, key, val) {
     const filtered = items
       .filter((x) => x[key] === val)
@@ -667,16 +811,41 @@
       .join('');
   }
 
-  /* ── 관리자 모달 렌더링 & 요약 복사 ────────────────────────────────────── */
+  /* ── 관리자 모달 ────────────────────────────────────────────────────────── */
   function openAdminModal() {
-    const { settings } = state.data;
+    const { settings, consentCount } = state.data;
     el('adminStageSelect').value = String(settings.currentStage || 1);
     el('adminVotingOpen').value = settings.votingOpen !== false ? 'true' : 'false';
     el('adminNoticeInput').value = settings.notice || '';
+    el('adminConsentSummary').textContent = `사전 동의서 서명 완료 학생 수: ${consentCount}건`;
     el('resetDemoBtn').classList.toggle('hidden', state.mode !== 'demo');
 
+    renderAdminReportsList();
     renderAdminModerationList();
     openModal('adminModal');
+  }
+
+  function renderAdminReportsList() {
+    const list = state.data.reports || [];
+    if (list.length === 0) {
+      el('adminReportsList').innerHTML =
+        '<div class="mod-item"><span class="mod-item-text">접수된 신고가 아직 없습니다 ✨</span></div>';
+      return;
+    }
+    el('adminReportsList').innerHTML = list
+      .map((r) => {
+        const post = state.data.posts.find((p) => p.id === r.postId);
+        const targetLabel = post ? `${post.authorClass} ${post.authorName}: ${post.caption}` : r.postId;
+        return `<div class="mod-item">
+          <span class="mod-item-text">[${escapeHtml(r.reason)}] ${escapeHtml(r.reporterClass)} ${escapeHtml(r.reporterName)} 신고 → ${escapeHtml(targetLabel)}</span>
+          ${
+            post
+              ? `<button type="button" class="mod-del-btn" data-admin-del-type="post" data-admin-del-id="${escapeHtml(r.postId)}">글 숨김/삭제</button>`
+              : ''
+          }
+        </div>`;
+      })
+      .join('');
   }
 
   function renderAdminModerationList() {
@@ -736,9 +905,53 @@
     }
   }
 
+  /* ── 새 게시물 열기 헬퍼 ────────────────────────────────────────────────── */
+  function handleOpenNewPost() {
+    requireConsentAndProfile(() => {
+      el('postForm').reset();
+      clearPendingImage();
+      openModal('postModal');
+    });
+  }
+
+  function clearPendingImage() {
+    state.rawImageFile = null;
+    state.selectedFilter = 'none';
+    state.pendingImage = null;
+    el('postImageInput').value = '';
+    el('photoPreviewImg').src = '';
+    el('photoPreviewImg').style.filter = 'none';
+    el('photoPreviewWrap').classList.add('hidden');
+    el('photoFilterSection').classList.add('hidden');
+    el('photoPlaceholder').classList.remove('hidden');
+    renderPhotoFilterBar();
+  }
+
+  async function triggerLike(postId, showBurst) {
+    if (showBurst) {
+      const burst = el(`burst-${postId}`);
+      if (burst) {
+        burst.classList.remove('animate');
+        void burst.offsetWidth;
+        burst.classList.add('animate');
+      }
+    }
+    try {
+      const res = await api.toggleLike(postId, state.clientId);
+      const post = state.data.posts.find((p) => p.id === postId);
+      if (post && Array.isArray(res.likedBy)) {
+        post.likedBy = res.likedBy;
+        renderFeed();
+      } else {
+        await refreshAll();
+      }
+    } catch (err) {
+      showToast(err.message || '좋아요 처리 실패', true);
+    }
+  }
+
   /* ── 이벤트 바인딩 ──────────────────────────────────────────────────────── */
   function bindEvents() {
-    // 상단 연결 배지 & 재연결
     el('connectionBadge').addEventListener('click', refreshAll);
     el('retryConnectBtn').addEventListener('click', refreshAll);
     el('refreshFeedBtn').addEventListener('click', async () => {
@@ -746,26 +959,105 @@
       showToast('피드를 새로고침했어요!');
     });
 
-    // 스태프 등록 & 관리자 버튼
-    el('staffPassBtn').addEventListener('click', openProfileModal);
+    el('staffPassBtn').addEventListener('click', () => {
+      if (!hasValidConsent()) {
+        openConsentModal(true);
+        return;
+      }
+      openProfileModal();
+    });
+    el('viewConsentFromProfileBtn').addEventListener('click', () => {
+      closeModal('profileModal');
+      openConsentModal(false);
+    });
     el('adminBtn').addEventListener('click', openAdminModal);
 
-    // 탭 전환 (데스크톱 & 모바일)
+    // 탭 전환
     document.querySelectorAll('.tab-btn, .mobile-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // 모달 닫기
+    // 새 게시물 열기 (헤더 +, 스토리 바, 모바일 중앙 +)
+    el('headerNewPostBtn').addEventListener('click', handleOpenNewPost);
+    el('openNewPostBtn').addEventListener('click', handleOpenNewPost);
+    el('mobileNewPostBtn').addEventListener('click', handleOpenNewPost);
+
+    // 모달 닫기 (사전 동의 잠금 중에는 닫기 차단)
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
     document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.add('hidden');
+        if (e.target === backdrop) {
+          closeModal(backdrop.id);
+        }
       });
     });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.consentLocked) {
+        e.preventDefault();
+        showToast('이용 약속에 모두 동의해야 시작할 수 있어요!', true);
+      }
+    });
 
-    // 스태프 아바타 선택 & 저장
+    // 사전 동의 모달 인터랙션
+    el('consentItemsList').addEventListener('change', updateConsentFormState);
+    el('consentClass').addEventListener('change', updateConsentFormState);
+    el('consentName').addEventListener('input', updateConsentFormState);
+    el('consentAvatarPicker').addEventListener('click', (e) => {
+      const btn = e.target.closest('.avatar-option');
+      if (!btn) return;
+      el('consentAvatarPicker')
+        .querySelectorAll('.avatar-option')
+        .forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+
+    el('consentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const boxes = Array.from(el('consentItemsList').querySelectorAll('.consent-checkbox'));
+      if (!boxes.every((b) => b.checked)) {
+        showToast('5가지 약속에 모두 체크해 주세요!', true);
+        return;
+      }
+      const className = el('consentClass').value;
+      const name = el('consentName').value.trim();
+      if (!name) {
+        showToast('이름을 입력해 주세요!', true);
+        return;
+      }
+      const selectedAv = el('consentAvatarPicker').querySelector('.avatar-option.selected');
+      const avatar = selectedAv ? selectedAv.dataset.avatar : CONFIG.AVATARS[0];
+
+      saveProfile({ className, name, avatar });
+      saveConsent({
+        version: CONFIG.CONSENT_VERSION,
+        agreedAt: new Date().toISOString(),
+        className,
+        name,
+      });
+
+      state.consentLocked = false;
+      closeModal('consentModal');
+      showToast('🎉 약속에 동의해 주어 고마워요! 퇴계스타그램을 시작합니다!');
+
+      api
+        .recordConsent({
+          clientId: state.clientId,
+          authorClass: className,
+          authorName: name,
+          consentVersion: CONFIG.CONSENT_VERSION,
+        })
+        .catch(() => {});
+
+      if (state.pendingAction) {
+        const cb = state.pendingAction;
+        state.pendingAction = null;
+        cb(state.profile);
+      }
+    });
+
+    // 스태프 아바타 선택 & 프로필 저장
     el('avatarPicker').addEventListener('click', (e) => {
       const btn = e.target.closest('.avatar-option');
       if (!btn) return;
@@ -787,7 +1079,7 @@
       }
       saveProfile({ className, name, avatar });
       closeModal('profileModal');
-      showToast(`${className} ${name} 스태프 등록 완료!`);
+      showToast(`${className} ${name} 프로필이 저장되었어요!`);
       if (state.pendingAction) {
         const cb = state.pendingAction;
         state.pendingAction = null;
@@ -795,15 +1087,22 @@
       }
     });
 
-    // 새 글 모달 열기 & 이미지 첨부
-    el('openNewPostBtn').addEventListener('click', () => {
-      requireProfile(() => {
-        el('postForm').reset();
-        clearPendingImage();
-        openModal('postModal');
-      });
+    // 스토리 하이라이트 바 클릭
+    el('storyBar').addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-story-action="add"]');
+      if (addBtn) {
+        handleOpenNewPost();
+        return;
+      }
+      const filterBtn = e.target.closest('[data-feed-filter]');
+      if (filterBtn) {
+        state.feedFilter = filterBtn.dataset.feedFilter;
+        renderStoryBar();
+        renderFeed();
+      }
     });
 
+    // 사진 업로드 & 인스타 필터 적용
     el('photoDropzone').addEventListener('click', (e) => {
       if (e.target.closest('#removePhotoBtn')) return;
       el('postImageInput').click();
@@ -813,14 +1112,28 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const compressed = await global.compressImageFile(file);
-        state.pendingImage = compressed;
-        el('photoPreviewImg').src = compressed.dataUrl;
+        const preview = await global.compressImageFile(file, 1080, 0.82, 'none');
+        state.rawImageFile = file;
+        state.selectedFilter = 'none';
+        state.pendingImage = preview;
+        el('photoPreviewImg').src = preview.dataUrl;
+        el('photoPreviewImg').style.filter = 'none';
         el('photoPlaceholder').classList.add('hidden');
         el('photoPreviewWrap').classList.remove('hidden');
+        el('photoFilterSection').classList.remove('hidden');
+        renderPhotoFilterBar();
       } catch (err) {
         showToast(err.message || '사진을 불러오지 못했습니다.', true);
       }
+    });
+
+    el('photoFilterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-photo-filter]');
+      if (!btn) return;
+      state.selectedFilter = btn.dataset.photoFilter;
+      const found = CONFIG.PHOTO_FILTERS.find((f) => f.id === state.selectedFilter);
+      el('photoPreviewImg').style.filter = found ? found.css : 'none';
+      renderPhotoFilterBar();
     });
 
     el('removePhotoBtn').addEventListener('click', (e) => {
@@ -828,41 +1141,70 @@
       clearPendingImage();
     });
 
+    el('hashtagBar').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-add-tag]');
+      if (!chip) return;
+      const tag = chip.dataset.addTag;
+      const ta = el('postCaption');
+      const cur = ta.value.trim();
+      if (!cur.includes(tag)) {
+        ta.value = cur ? `${cur} ${tag}` : `${tag} `;
+      }
+      ta.focus();
+    });
+
     el('postForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      requireProfile(async (profile) => {
+      const caption = el('postCaption').value.trim();
+      if (containsBannedWord(caption)) {
+        showToast('친구를 배려해 비방·욕설 표현은 사용할 수 없어요.', true);
+        return;
+      }
+
+      requireConsentAndProfile(async (profile) => {
         const btn = el('submitPostBtn');
         btn.disabled = true;
         btn.textContent = '올리는 중...';
         try {
+          let imagePayload = state.pendingImage;
+          if (state.rawImageFile && state.selectedFilter !== 'none') {
+            const found = CONFIG.PHOTO_FILTERS.find((f) => f.id === state.selectedFilter);
+            imagePayload = await global.compressImageFile(
+              state.rawImageFile,
+              1080,
+              0.8,
+              found ? found.css : 'none'
+            );
+          }
+
           await api.createPost({
             authorClass: profile.className,
             authorName: profile.name,
             authorAvatar: profile.avatar,
             category: el('postCategory').value,
             section: el('postSection').value,
-            caption: el('postCaption').value.trim(),
-            imageBase64: state.pendingImage ? state.pendingImage.base64 : '',
-            imageMimeType: state.pendingImage ? state.pendingImage.mimeType : '',
-            imageFileName: state.pendingImage ? state.pendingImage.fileName : '',
-            imageDataUrl: state.pendingImage ? state.pendingImage.dataUrl : '',
+            caption,
+            imageBase64: imagePayload ? imagePayload.base64 : '',
+            imageMimeType: imagePayload ? imagePayload.mimeType : '',
+            imageFileName: imagePayload ? imagePayload.fileName : '',
+            imageDataUrl: imagePayload ? imagePayload.dataUrl : '',
           });
           closeModal('postModal');
           clearPendingImage();
           await refreshAll();
-          showToast('제작 피드에 소식을 올렸어요! 🎉');
+          showToast('퇴계스타그램에 게시물을 공유했어요! 📸');
         } catch (err) {
           showToast(err.message || '올리기에 실패했습니다.', true);
         } finally {
           btn.disabled = false;
-          btn.textContent = '피드에 올리기';
+          btn.textContent = '공유하기';
         }
       });
     });
 
     // 문구 제안 모달 & 실시간 미리보기
     el('openNewPhraseBtn').addEventListener('click', () => {
-      requireProfile(() => {
+      requireConsentAndProfile(() => {
         el('phraseForm').reset();
         updatePhrasePreview();
         openModal('phraseModal');
@@ -874,13 +1216,18 @@
 
     el('phraseForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      requireProfile(async (profile) => {
+      const text = el('phraseText').value.trim();
+      if (containsBannedWord(text)) {
+        showToast('친구를 배려해 비방·욕설 표현은 사용할 수 없어요.', true);
+        return;
+      }
+      requireConsentAndProfile(async (profile) => {
         const btn = el('submitPhraseBtn');
         btn.disabled = true;
         try {
           await api.addPhrase({
             section: el('phraseSection').value,
-            text: el('phraseText').value.trim(),
+            text,
             authorClass: profile.className,
             authorName: profile.name,
             clientId: state.clientId,
@@ -898,7 +1245,7 @@
 
     // 음악 추천 모달
     el('openNewSongBtn').addEventListener('click', () => {
-      requireProfile(() => {
+      requireConsentAndProfile(() => {
         el('songForm').reset();
         openModal('songModal');
       });
@@ -906,7 +1253,7 @@
 
     el('songForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      requireProfile(async (profile) => {
+      requireConsentAndProfile(async (profile) => {
         const btn = el('submitSongBtn');
         btn.disabled = true;
         try {
@@ -931,15 +1278,7 @@
       });
     });
 
-    // 필터 위임
-    el('feedFilters').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-feed-filter]');
-      if (!btn) return;
-      state.feedFilter = btn.dataset.feedFilter;
-      renderFeedFilters();
-      renderFeed();
-    });
-
+    // 필터 위임 (문구 / 음악)
     el('phraseFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-phrase-filter]');
       if (!btn) return;
@@ -956,51 +1295,51 @@
       renderSongs();
     });
 
-    // 피드 내 좋아요 / 댓글 토글 / 라이트박스
-    el('feedGrid').addEventListener('click', async (e) => {
+    // 피드 내 좋아요, 댓글 포커스, 크게 보기, 신고
+    el('feedGrid').addEventListener('click', (e) => {
       const likeBtn = e.target.closest('[data-like-post]');
       if (likeBtn) {
-        const postId = likeBtn.dataset.likePost;
-        try {
-          const res = await api.toggleLike(postId, state.clientId);
-          const post = state.data.posts.find((p) => p.id === postId);
-          if (post && Array.isArray(res.likedBy)) {
-            post.likedBy = res.likedBy;
-            renderFeed();
-          } else {
-            await refreshAll();
-          }
-        } catch (err) {
-          showToast(err.message || '좋아요 처리 실패', true);
-        }
+        requireConsentAndProfile(() => triggerLike(likeBtn.dataset.likePost, false));
         return;
       }
 
-      const toggleBtn = e.target.closest('[data-toggle-comments]');
-      if (toggleBtn) {
-        const postId = toggleBtn.dataset.toggleComments;
-        const box = el(`comments-box-${postId}`);
-        if (box) {
-          box.classList.toggle('hidden');
-          if (!box.classList.contains('hidden')) {
-            state.expandedComments.add(postId);
-          } else {
-            state.expandedComments.delete(postId);
-          }
-        }
+      const focusBtn = e.target.closest('[data-focus-comment]');
+      if (focusBtn) {
+        const input = el(`comment-input-${focusBtn.dataset.focusComment}`);
+        if (input) input.focus();
         return;
       }
 
-      const photoWrap = e.target.closest('[data-lightbox-post]');
-      if (photoWrap) {
-        const post = state.data.posts.find((p) => p.id === photoWrap.dataset.lightboxPost);
+      const zoomBtn = e.target.closest('[data-lightbox-post]');
+      if (zoomBtn) {
+        const post = state.data.posts.find((p) => p.id === zoomBtn.dataset.lightboxPost);
         if (post && safeUrl(post.imageUrl)) {
           el('lightboxImg').src = safeUrl(post.imageUrl);
-          el('lightboxMeta').textContent = `${post.authorAvatar || '🎬'} [${post.authorClass}] ${post.authorName} · ${formatRelativeTime(post.createdAt)}`;
+          el('lightboxMeta').textContent = `${post.authorAvatar || '📸'} [${post.authorClass}] ${post.authorName} · ${formatRelativeTime(post.createdAt)}`;
           el('lightboxCaption').textContent = post.caption || '';
           openModal('lightboxModal');
         }
+        return;
       }
+
+      const reportBtn = e.target.closest('[data-report-post]');
+      if (reportBtn) {
+        const postId = reportBtn.dataset.reportPost;
+        requireConsentAndProfile(() => {
+          el('reportForm').reset();
+          el('reportPostId').value = postId;
+          openModal('reportModal');
+        });
+      }
+    });
+
+    // 인스타 더블탭 좋아요
+    el('feedGrid').addEventListener('dblclick', (e) => {
+      if (e.target.closest('[data-lightbox-post]')) return;
+      const stage = e.target.closest('[data-dbltap-like]');
+      if (!stage) return;
+      const postId = stage.dataset.dbltapLike;
+      requireConsentAndProfile(() => triggerLike(postId, true));
     });
 
     // 피드 댓글 작성
@@ -1009,13 +1348,16 @@
       if (!form) return;
       e.preventDefault();
       const postId = form.dataset.commentForm;
-      const input = form.querySelector('.comment-input');
+      const input = form.querySelector('.ig-comment-input');
       const text = input.value.trim();
       if (!text) return;
+      if (containsBannedWord(text)) {
+        showToast('친구를 배려해 비방·욕설 표현은 사용할 수 없어요.', true);
+        return;
+      }
 
-      requireProfile(async (profile) => {
+      requireConsentAndProfile(async (profile) => {
         try {
-          state.expandedComments.add(postId);
           await api.addComment({
             postId,
             authorClass: profile.className,
@@ -1024,52 +1366,81 @@
             text,
           });
           await refreshAll();
-          showToast('댓글을 남겼어요!');
+          showToast('댓글을 게시했어요!');
         } catch (err) {
           showToast(err.message || '댓글 등록 실패', true);
         }
       });
     });
 
+    // 게시물 신고 제출
+    el('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      requireConsentAndProfile(async (profile) => {
+        const btn = el('submitReportBtn');
+        btn.disabled = true;
+        try {
+          await api.reportPost({
+            postId: el('reportPostId').value,
+            reporterClass: profile.className,
+            reporterName: profile.name,
+            reason: el('reportReason').value,
+            detail: el('reportDetail').value.trim(),
+          });
+          closeModal('reportModal');
+          await refreshAll();
+          showToast('선생님께 신고를 접수했어요. 확인 후 조치할게요.');
+        } catch (err) {
+          showToast(err.message || '신고 접수 실패', true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     // 문구 & 음악 투표
-    el('phraseList').addEventListener('click', async (e) => {
+    el('phraseList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vote-phrase]');
       if (!btn) return;
       const phraseId = btn.dataset.votePhrase;
-      try {
-        const res = await api.togglePhraseVote(phraseId, state.clientId);
-        const phrase = state.data.phrases.find((p) => p.id === phraseId);
-        if (phrase && Array.isArray(res.votedBy)) {
-          phrase.votedBy = res.votedBy;
-          renderHero();
-          renderPhrases();
-          renderStudioDashboard();
-        } else {
-          await refreshAll();
+      requireConsentAndProfile(async () => {
+        try {
+          const res = await api.togglePhraseVote(phraseId, state.clientId);
+          const phrase = state.data.phrases.find((p) => p.id === phraseId);
+          if (phrase && Array.isArray(res.votedBy)) {
+            phrase.votedBy = res.votedBy;
+            renderHero();
+            renderPhrases();
+            renderStudioDashboard();
+          } else {
+            await refreshAll();
+          }
+        } catch (err) {
+          showToast(err.message || '투표 처리 실패', true);
         }
-      } catch (err) {
-        showToast(err.message || '투표 처리 실패', true);
-      }
+      });
     });
 
-    el('songList').addEventListener('click', async (e) => {
+    el('songList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vote-song]');
       if (!btn) return;
       const songId = btn.dataset.voteSong;
-      try {
-        const res = await api.toggleSongVote(songId, state.clientId);
-        const song = state.data.songs.find((s) => s.id === songId);
-        if (song && Array.isArray(res.votedBy)) {
-          song.votedBy = res.votedBy;
-          renderHero();
-          renderSongs();
-          renderStudioDashboard();
-        } else {
-          await refreshAll();
+      requireConsentAndProfile(async () => {
+        try {
+          const res = await api.toggleSongVote(songId, state.clientId);
+          const song = state.data.songs.find((s) => s.id === songId);
+          if (song && Array.isArray(res.votedBy)) {
+            song.votedBy = res.votedBy;
+            renderHero();
+            renderSongs();
+            renderStudioDashboard();
+          } else {
+            await refreshAll();
+          }
+        } catch (err) {
+          showToast(err.message || '투표 처리 실패', true);
         }
-      } catch (err) {
-        showToast(err.message || '투표 처리 실패', true);
-      }
+      });
     });
 
     // 관리자 기능
@@ -1096,7 +1467,7 @@
       }
     });
 
-    el('adminModerationList').addEventListener('click', async (e) => {
+    el('adminModal').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-admin-del-id]');
       if (!btn) return;
       const pin = el('adminPinInput').value.trim();
@@ -1107,8 +1478,9 @@
       try {
         await api.adminDelete(pin, btn.dataset.adminDelType, btn.dataset.adminDelId);
         await refreshAll();
+        renderAdminReportsList();
         renderAdminModerationList();
-        showToast('항목을 삭제했습니다.');
+        showToast('항목을 삭제·숨김 처리했습니다.');
       } catch (err) {
         showToast(err.message || '삭제 실패', true);
       }
@@ -1117,17 +1489,10 @@
     el('resetDemoBtn').addEventListener('click', () => {
       api.resetDemoData();
       refreshAll();
+      renderAdminReportsList();
       renderAdminModerationList();
       showToast('미리보기 데이터를 초기 상태로 되돌렸어요.');
     });
-  }
-
-  function clearPendingImage() {
-    state.pendingImage = null;
-    el('postImageInput').value = '';
-    el('photoPreviewImg').src = '';
-    el('photoPreviewWrap').classList.add('hidden');
-    el('photoPlaceholder').classList.remove('hidden');
   }
 
   function updatePhrasePreview() {
@@ -1142,7 +1507,7 @@
   /* ── 부트스트랩 ─────────────────────────────────────────────────────────── */
   document.addEventListener('DOMContentLoaded', () => {
     populateStaticControls();
-    initClientIdentity();
+    initConsentAndProfile();
     bindEvents();
     refreshAll();
   });

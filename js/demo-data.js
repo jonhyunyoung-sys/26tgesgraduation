@@ -1,24 +1,24 @@
 /**
- * 2026 6학년 졸업 영상 제작소 — 초기/미리보기 데모 데이터
+ * 퇴계스타그램 — 초기/미리보기 데모 데이터
  * Apps Script 백엔드 연결 전에도 모든 기능을 즉시 체험할 수 있도록 로컬 데이터를 제공합니다.
  */
 (function (global) {
   'use strict';
 
   function makeSvgPolaroid(bg1, bg2, emoji, title, subtitle) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="${bg1}"/>
           <stop offset="100%" stop-color="${bg2}"/>
         </linearGradient>
       </defs>
-      <rect width="800" height="600" fill="url(#g)"/>
-      <circle cx="670" cy="110" r="95" fill="rgba(255,255,255,0.18)"/>
-      <circle cx="140" cy="490" r="130" fill="rgba(255,255,255,0.14)"/>
-      <text x="400" y="255" font-size="132" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
-      <text x="400" y="390" font-family="sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">${title}</text>
-      <text x="400" y="445" font-family="sans-serif" font-size="24" fill="rgba(255,255,255,0.9)" text-anchor="middle">${subtitle}</text>
+      <rect width="800" height="800" fill="url(#g)"/>
+      <circle cx="670" cy="130" r="115" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="130" cy="670" r="150" fill="rgba(255,255,255,0.14)"/>
+      <text x="400" y="340" font-size="148" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="400" y="495" font-family="sans-serif" font-size="40" font-weight="700" fill="#ffffff" text-anchor="middle">${title}</text>
+      <text x="400" y="552" font-family="sans-serif" font-size="25" fill="rgba(255,255,255,0.92)" text-anchor="middle">${subtitle}</text>
     </svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -38,8 +38,8 @@
           category: 'filming',
           section: 'interview',
           caption:
-            '점심시간에 복도에서 6학년 인터뷰 1차 촬영 완료! 카메라 앞에 서니까 다들 갑자기 어색해져서 엄청 웃었어요 🤣 2반 친구들 수고했어!',
-          imageUrl: makeSvgPolaroid('#FF7B6B', '#FFB36B', '🎥', '복도 인터뷰 첫 촬영!', '6학년 2반 촬영팀 · REC 🔴'),
+            '점심시간에 복도에서 6학년 인터뷰 1차 촬영 완료! 카메라 앞에 서니까 다들 갑자기 어색해져서 엄청 웃었어요 🤣 #퇴계스타그램 #촬영현장 #우리반최고',
+          imageUrl: makeSvgPolaroid('#f09433', '#dc2743', '🎥', '퇴계초 복도 인터뷰 첫 촬영!', '6학년 2반 촬영팀 · REC 🔴'),
           likedBy: ['demo_a', 'demo_b', 'demo_c', 'demo_d', 'demo_e'],
         },
         {
@@ -51,8 +51,8 @@
           category: 'memory',
           section: 'memory',
           caption:
-            '1학년 입학식 때 찍었던 정문 앞 사진 발견!! 지금이랑 키 차이가 거의 두 배네요 ㅋㅋ 같은 자리에서 졸업 사진도 똑같은 포즈로 찍자!',
-          imageUrl: makeSvgPolaroid('#4F8EF7', '#6DD5FA', '🏫', '1학년 입학식 vs 지금', '같은 장소, 같은 포즈 도전!'),
+            '1학년 입학식 때 퇴계초 정문 앞에서 찍었던 사진 발견!! 지금이랑 키 차이가 두 배네요 ㅋㅋ 같은 자리에서 졸업 사진도 똑같은 포즈로 찍자! #6학년추억 #졸업영상',
+          imageUrl: makeSvgPolaroid('#4F8EF7', '#833AB4', '🏫', '1학년 입학식 vs 지금', '같은 장소, 같은 포즈 도전!'),
           likedBy: ['demo_a', 'demo_b', 'demo_c', 'demo_f', 'demo_g', 'demo_h', 'demo_i'],
         },
         {
@@ -64,8 +64,8 @@
           category: 'ng',
           section: 'ng',
           caption:
-            '선생님 몰래카메라 축하 인사 찍다가 문이 삐걱거려서 3번 연속 NG 났어요 ㅋㅋㅋ 엔딩 뒤에 NG 모음 꼭 넣읍시다!',
-          imageUrl: makeSvgPolaroid('#845EC2', '#D65DB1', '🤣', '대폭소 NG 비하인드', '스태프들도 웃음 참기 실패'),
+            '선생님 축하 인사 찍다가 문이 삐걱거려서 3번 연속 NG 났어요 ㅋㅋㅋ 엔딩 뒤에 NG 모음 꼭 넣읍시다! #NG대방출 #퇴계스타그램',
+          imageUrl: makeSvgPolaroid('#833AB4', '#E1306C', '🤣', '대폭소 NG 비하인드', '스태프들도 웃음 참기 실패'),
           likedBy: ['demo_a', 'demo_c', 'demo_d'],
         },
         {
@@ -77,8 +77,8 @@
           category: 'message',
           section: 'opening',
           caption:
-            '우리 6학년 친구들이 직접 문구도 고르고 노래도 뽑아서 만드는 졸업 영상이라 더 기대되네요! 예쁜 추억 사진 많이 올려주세요 💛',
-          imageUrl: makeSvgPolaroid('#2EC4B6', '#48CAE4', '✨', '2026 졸업 영상 프로젝트 시작', '여러분의 아이디어가 영화가 됩니다'),
+            '퇴계초 6학년 친구들이 직접 문구도 고르고 노래도 뽑아 만드는 퇴계스타그램! 예쁘고 따뜻한 추억 사진 많이 올려주세요 💛 #퇴계스타그램 #졸업영상',
+          imageUrl: makeSvgPolaroid('#16a37f', '#3b82f6', '✨', '2026 퇴계스타그램 오픈', '여러분의 아이디어가 졸업 영화가 됩니다'),
           likedBy: ['demo_a', 'demo_b', 'demo_c', 'demo_d', 'demo_e', 'demo_f'],
         },
       ],
@@ -245,10 +245,13 @@
         },
       ],
 
+      reports: [],
+      consentCount: 12,
+
       settings: {
         currentStage: 1,
         votingOpen: true,
-        notice: '우리 손으로 만드는 6학년 졸업 영상! 사진도 올리고 문구·노래에 투표해 주세요 🎬',
+        notice: '퇴계초 6학년 졸업 영상 제작소 퇴계스타그램! 예의와 사진 동의를 지켜 즐겁게 참여해요 🎬',
       },
     };
   }

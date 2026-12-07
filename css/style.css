@@ -1,30 +1,34 @@
 /* ==========================================================================
-   2026 6학년 졸업 영상 제작소 — 스타일시트
+   퇴계스타그램 — 퇴계초 6학년 졸업 영상 제작소 스타일시트
+   인스타그램 UI/UX + 안전 사전 동의 게이트
    ========================================================================== */
 :root {
-  --bg: #faf8f4;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-soft: #f4efe6;
-  --ink: #1e2433;
-  --ink-muted: #60697a;
-  --border: #ebe4d8;
-  --coral: #ff6b57;
-  --coral-dark: #e65340;
-  --coral-soft: #fff0ed;
+  --surface-soft: #f2f2f5;
+  --ink: #262626;
+  --ink-muted: #737373;
+  --border: #dbdbdb;
+  --border-light: #efefef;
+  --ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  --ig-blue: #0095f6;
+  --ig-blue-dark: #1877f2;
+  --ig-red: #ed4956;
+  --coral: #e1306c;
+  --coral-dark: #c13584;
+  --coral-soft: #fdf2f8;
   --amber: #f5a623;
   --amber-soft: #fff7e6;
   --mint: #16a37f;
   --mint-soft: #e8f8f3;
-  --sky: #3b82f6;
   --sky-soft: #eff6ff;
   --cinema-bg: #141926;
-  --shadow-sm: 0 2px 10px rgba(30, 36, 51, 0.05);
-  --shadow-md: 0 8px 26px rgba(30, 36, 51, 0.08);
-  --radius: 18px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --radius: 16px;
   --radius-sm: 12px;
   --font-display: 'Jua', 'Pretendard', sans-serif;
   --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-hand: 'Nanum Pen Script', cursive;
 }
 
 * {
@@ -41,6 +45,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.consent-locked {
+  overflow: hidden;
+}
+
 button,
 input,
 select,
@@ -52,24 +60,24 @@ textarea {
   display: none !important;
 }
 
-/* ── 상단 헤더 ──────────────────────────────────────────────────────────── */
+/* ── 상단 인스타그램 스타일 헤더 ────────────────────────────────────────── */
 .top-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 248, 244, 0.92);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
 .header-inner {
-  max-width: 980px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-wrap {
@@ -80,15 +88,15 @@ textarea {
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--coral), var(--amber));
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--ig-gradient);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 20px;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(255, 107, 87, 0.25);
+  box-shadow: 0 4px 12px rgba(225, 48, 108, 0.28);
 }
 
 .brand-texts {
@@ -98,43 +106,60 @@ textarea {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1.2;
+  font-size: 1.32rem;
+  line-height: 1.15;
+  background: var(--ig-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .brand-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
+  margin: 1px 0 0;
+  font-size: 0.74rem;
   color: var(--ink-muted);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
+}
+
+.ig-plus-header-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.8px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  line-height: 1;
 }
 
 .conn-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
   border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.75rem;
+  padding: 5px 10px;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .conn-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #9ca3af;
 }
@@ -152,39 +177,34 @@ textarea {
 .staff-pass-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border: 1px solid #ffd2ca;
+  gap: 5px;
+  border: 1px solid #f9a8d4;
   background: var(--coral-soft);
-  color: var(--coral-dark);
+  color: #be185d;
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 0.82rem;
+  padding: 5px 11px;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.staff-pass-btn:hover {
-  transform: translateY(-1px);
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 0.98rem;
   display: grid;
   place-items: center;
 }
 
 /* ── 메인 컨테이너 ──────────────────────────────────────────────────────── */
 .app-main {
-  max-width: 980px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 16px 16px 96px;
+  padding: 14px 16px 96px;
 }
 
 .demo-banner {
@@ -192,46 +212,46 @@ textarea {
   border: 1px solid #f5d48f;
   border-radius: var(--radius-sm);
   padding: 10px 14px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   line-height: 1.45;
 }
 
 .demo-banner code {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.8);
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 0.78rem;
 }
 
-/* ── 스튜디오 히어로 & 진행 바 ──────────────────────────────────────────── */
+/* ── 스튜디오 히어로 ────────────────────────────────────────────────────── */
 .studio-hero {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .notice-strip {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   background: var(--surface-soft);
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: var(--radius-sm);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .notice-badge {
   background: var(--ink);
   color: #fff;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 999px;
@@ -240,7 +260,7 @@ textarea {
 
 .notice-text {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -248,28 +268,28 @@ textarea {
 .studio-stats-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .stat-pill {
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 10px 8px;
+  padding: 8px 6px;
   text-align: center;
 }
 
 .stat-num {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  color: var(--coral-dark);
+  font-size: 1.28rem;
+  color: var(--coral);
 }
 
 .stat-label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--ink-muted);
   margin-top: 2px;
 }
@@ -277,17 +297,16 @@ textarea {
 .stage-stepper {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .stage-item {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   background: #fff;
   border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 0.75rem;
+  padding: 7px 9px;
+  font-size: 0.74rem;
   color: var(--ink-muted);
-  position: relative;
 }
 
 .stage-item.is-done {
@@ -298,8 +317,8 @@ textarea {
 
 .stage-item.is-current {
   background: var(--coral-soft);
-  border-color: #ffb4a9;
-  color: var(--coral-dark);
+  border-color: #f9a8d4;
+  color: #be185d;
   font-weight: 700;
 }
 
@@ -310,11 +329,11 @@ textarea {
   text-overflow: ellipsis;
 }
 
-/* ── 탭 내비게이션 ──────────────────────────────────────────────────────── */
+/* ── 데스크톱 탭 ────────────────────────────────────────────────────────── */
 .desktop-tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .tab-btn {
@@ -322,31 +341,25 @@ textarea {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 0.95rem;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
-}
-
-.tab-btn:hover {
-  border-color: #d6cbb9;
-  color: var(--ink);
 }
 
 .tab-btn.active {
   background: var(--ink);
   color: #fff;
   border-color: var(--ink);
-  box-shadow: var(--shadow-sm);
 }
 
 .mobile-bottom-nav {
   display: none;
 }
 
-/* ── 공통 툴바 & 버튼 ───────────────────────────────────────────────────── */
+/* ── 공통 버튼 & 툴바 ───────────────────────────────────────────────────── */
 .panel-toolbar {
   display: flex;
   align-items: center;
@@ -371,43 +384,50 @@ textarea {
   color: var(--ink-muted);
   border-radius: 999px;
   padding: 7px 13px;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .filter-chip.active {
-  background: var(--coral-soft);
-  border-color: var(--coral);
-  color: var(--coral-dark);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
 }
 
-.btn-primary {
+.btn-ig-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   border: none;
-  background: var(--coral);
+  background: var(--ig-gradient);
   color: #fff;
   border-radius: 12px;
   padding: 10px 16px;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(255, 107, 87, 0.25);
-  transition: background 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 4px 14px rgba(225, 48, 108, 0.25);
   white-space: nowrap;
 }
 
-.btn-primary:hover {
-  background: var(--coral-dark);
+.btn-ig-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.btn-danger {
+  border: none;
+  background: var(--ig-red);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .btn-ghost {
@@ -422,7 +442,7 @@ textarea {
 }
 
 .btn-outline-sm {
-  border: 1px solid var(--ink);
+  border: 1px solid var(--border);
   background: #fff;
   color: var(--ink);
   border-radius: 8px;
@@ -437,12 +457,12 @@ textarea {
   width: 100%;
 }
 
-/* ── SNS 제작 피드 ──────────────────────────────────────────────────────── */
+/* ── 패들렛 연동 바 ─────────────────────────────────────────────────────── */
 .padlet-sync-bar {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px 14px;
+  padding: 9px 14px;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
@@ -459,7 +479,7 @@ textarea {
 }
 
 .padlet-pill {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
@@ -468,13 +488,13 @@ textarea {
 }
 
 .padlet-pill.is-connected {
-  background: #fdf2f8;
+  background: var(--coral-soft);
   color: #be185d;
   border: 1px solid #fbcfe8;
 }
 
 .padlet-sync-desc {
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: var(--ink-muted);
 }
 
@@ -489,7 +509,7 @@ textarea {
   align-items: center;
   gap: 4px;
   text-decoration: none;
-  background: #fdf2f8;
+  background: var(--coral-soft);
   border: 1px solid #f9a8d4;
   color: #be185d;
   border-radius: 8px;
@@ -499,64 +519,149 @@ textarea {
   white-space: nowrap;
 }
 
-.post-padlet-link {
-  margin-left: auto;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #be185d;
-  text-decoration: none;
-  background: #fdf2f8;
-  padding: 4px 9px;
-  border-radius: 999px;
-}
-
-.feed-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.post-card {
+/* ── 인스타그램 스토리 하이라이트 바 ────────────────────────────────────── */
+.ig-story-shell {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.post-head {
-  padding: 12px 14px;
+.ig-story-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 4px;
+  flex: 1;
+}
+
+.ig-story-item {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ig-story-ring {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: #d4d4d8;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+
+.ig-story-item:hover .ig-story-ring {
+  transform: scale(1.04);
+}
+
+.ig-story-item.is-active .ig-story-ring,
+.ig-story-item.is-add .ig-story-ring {
+  background: var(--ig-gradient);
+}
+
+.ig-story-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+}
+
+.ig-story-item.is-add .ig-story-inner {
+  background: #fff5f8;
+  color: var(--coral);
+  font-weight: 800;
+}
+
+.ig-story-label {
+  font-size: 0.73rem;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 68px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ig-story-item.is-active .ig-story-label {
+  font-weight: 800;
+  color: var(--coral-dark);
+}
+
+/* ── 인스타그램 1열 피드 카드 ───────────────────────────────────────────── */
+.ig-feed-list {
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ig-post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ig-post-header {
+  padding: 11px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.post-author {
+.ig-author-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 
-.avatar-circle {
-  width: 36px;
-  height: 36px;
+.ig-avatar-ring {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--surface-soft);
+  padding: 2px;
+  background: var(--ig-gradient);
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
   flex-shrink: 0;
 }
 
-.author-meta {
+.ig-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+}
+
+.ig-author-meta {
   min-width: 0;
 }
 
-.author-name-line {
+.ig-author-name {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -573,20 +678,20 @@ textarea {
   border-radius: 6px;
 }
 
-.post-time {
+.ig-post-sub {
   font-size: 0.73rem;
   color: var(--ink-muted);
+  margin-top: 1px;
 }
 
-.post-tags {
+.ig-header-right {
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
 }
 
 .tag-badge {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
@@ -599,121 +704,201 @@ textarea {
   color: #9a5b00;
 }
 
-.post-photo-wrap {
-  position: relative;
-  background: #f1ede5;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  cursor: zoom-in;
+.ig-report-btn {
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
 }
 
-.post-photo-wrap img {
+.ig-report-btn:hover {
+  opacity: 1;
+}
+
+.ig-photo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f3f4f6;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ig-photo-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.25s ease;
 }
 
-.post-photo-wrap:hover img {
-  transform: scale(1.02);
-}
-
-.post-body {
-  padding: 12px 14px;
-  flex: 1;
-}
-
-.post-caption {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.post-actions {
-  padding: 8px 14px 12px;
-  border-top: 1px solid #f3eee5;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.like-btn,
-.comment-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--ink-muted);
+.ig-zoom-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
   border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 0.82rem;
-  font-weight: 700;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.like-btn.is-liked {
-  background: var(--coral-soft);
-  border-color: #ffb8ad;
-  color: var(--coral-dark);
+.ig-heart-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  font-size: 5rem;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
-.post-comments-box {
-  background: #fcfaf6;
-  border-top: 1px solid var(--border);
-  padding: 10px 14px 12px;
+.ig-heart-burst.animate {
+  animation: heartPop 0.75s ease forwards;
 }
 
-.comment-list {
+@keyframes heartPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+.ig-action-bar {
+  padding: 10px 14px 4px;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 9px;
+  align-items: center;
+  gap: 14px;
 }
 
-.comment-item {
+.ig-icon-action {
+  border: none;
+  background: transparent;
+  padding: 2px;
+  font-size: 1.35rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  transition: transform 0.12s ease;
+}
+
+.ig-icon-action:active {
+  transform: scale(1.18);
+}
+
+.ig-icon-action .action-count {
   font-size: 0.82rem;
-  line-height: 1.4;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 6px 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
-.comment-author {
+.post-padlet-link {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #be185d;
+  text-decoration: none;
+  background: var(--coral-soft);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.ig-likes-line {
+  padding: 2px 14px 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.ig-caption-box {
+  padding: 0 14px 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.ig-caption-author {
   font-weight: 700;
   margin-right: 6px;
 }
 
-.comment-form {
+.ig-caption-text {
+  white-space: pre-wrap;
+}
+
+.ig-hashtag {
+  color: var(--ig-blue-dark);
+  font-weight: 600;
+}
+
+.ig-comments-wrap {
+  padding: 0 14px 8px;
+}
+
+.ig-comment-row {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
+.ig-comment-author {
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.ig-time-ago {
+  padding: 0 14px 10px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.ig-comment-bar {
+  border-top: 1px solid var(--border-light);
+  padding: 9px 14px;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 
-.comment-input {
+.ig-comment-input {
   flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 0.83rem;
-  background: #fff;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.85rem;
+  color: var(--ink);
 }
 
-.comment-submit {
+.ig-comment-submit {
   border: none;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 10px;
-  padding: 0 12px;
-  font-size: 0.8rem;
+  background: transparent;
+  color: var(--ig-blue);
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
+  padding: 2px 4px;
 }
 
-/* ── 문구 투표 ──────────────────────────────────────────────────────────── */
+/* ── 문구 & 음악 투표 ───────────────────────────────────────────────────── */
 .vote-guide-box {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -745,17 +930,19 @@ textarea {
   color: #b91c1c;
 }
 
-.phrase-grid {
+.phrase-grid,
+.song-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.phrase-card {
+.phrase-card,
+.song-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px;
+  padding: 13px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -826,7 +1013,7 @@ textarea {
 .cinema-caption {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   line-height: 1.45;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   max-width: 92%;
@@ -857,7 +1044,7 @@ textarea {
 
 .vote-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--coral), var(--amber));
+  background: var(--ig-gradient);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -880,13 +1067,12 @@ textarea {
   gap: 6px;
   border: 1.5px solid var(--coral);
   background: #fff;
-  color: var(--coral-dark);
+  color: var(--coral);
   border-radius: 999px;
   padding: 6px 13px;
   font-size: 0.83rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .vote-btn.is-voted {
@@ -899,24 +1085,6 @@ textarea {
   cursor: not-allowed;
 }
 
-/* ── 음악 투표 ──────────────────────────────────────────────────────────── */
-.song-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.song-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .song-top {
   display: flex;
   align-items: flex-start;
@@ -924,16 +1092,15 @@ textarea {
 }
 
 .vinyl-disc {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: radial-gradient(circle, #ff6b57 0 22%, #1e2433 23% 100%);
+  background: radial-gradient(circle, #e1306c 0 22%, #1e2433 23% 100%);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   color: #fff;
   font-size: 0.85rem;
-  box-shadow: 0 4px 10px rgba(30, 36, 51, 0.18);
 }
 
 .song-info {
@@ -968,7 +1135,6 @@ textarea {
   background: var(--bg);
   padding: 9px 11px;
   border-radius: 10px;
-  color: var(--ink);
 }
 
 .song-links {
@@ -1032,7 +1198,7 @@ textarea {
 }
 
 .combo-box {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   background: var(--bg);
   border-radius: 14px;
   padding: 12px;
@@ -1041,13 +1207,13 @@ textarea {
 .combo-label {
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--coral-dark);
+  color: var(--coral);
   margin-bottom: 5px;
 }
 
 .combo-main {
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1.4;
 }
 
@@ -1064,7 +1230,7 @@ textarea {
 }
 
 .sec-box {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: 12px;
   padding: 10px 12px;
   background: var(--bg);
@@ -1106,7 +1272,7 @@ textarea {
 
 .class-rank-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--sky), var(--mint));
+  background: var(--ig-gradient);
   border-radius: 999px;
 }
 
@@ -1133,22 +1299,28 @@ textarea {
   margin-bottom: 8px;
 }
 
-/* ── 모달 ───────────────────────────────────────────────────────────────── */
+/* ── 모달 & 필수 사전 동의서 ────────────────────────────────────────────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(15, 23, 42, 0.56);
+  background: rgba(15, 23, 42, 0.58);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
 }
 
+.consent-backdrop {
+  z-index: 120;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(4px);
+}
+
 .modal-card {
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: 92vh;
   background: var(--surface);
   border-radius: 20px;
   box-shadow: var(--shadow-md);
@@ -1162,21 +1334,32 @@ textarea {
 }
 
 .modal-card.modal-lg {
-  max-width: 680px;
+  max-width: 660px;
 }
 
 .modal-header {
   padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .modal-header h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.12rem;
+}
+
+.consent-header {
+  background: linear-gradient(135deg, #fff5f8, #fffaf0);
+}
+
+.consent-sub {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
 }
 
 .modal-close {
@@ -1187,6 +1370,7 @@ textarea {
   border-radius: 50%;
   cursor: pointer;
   font-size: 0.95rem;
+  flex-shrink: 0;
 }
 
 .modal-body {
@@ -1196,8 +1380,9 @@ textarea {
 
 .modal-desc {
   margin: 0 0 14px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--ink-muted);
+  line-height: 1.45;
 }
 
 .modal-footer {
@@ -1205,6 +1390,99 @@ textarea {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 12px;
+}
+
+.consent-progress-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-soft);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  margin-bottom: 10px;
+}
+
+.consent-progress-bar strong {
+  color: var(--coral);
+}
+
+.consent-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.consent-item-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  background: #fff;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.consent-item-label.is-checked {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+}
+
+.consent-checkbox {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: var(--mint);
+  flex-shrink: 0;
+}
+
+.consent-item-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.consent-item-desc {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.consent-sign-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.consent-sign-box h3 {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+}
+
+.consent-sign-preview {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #be185d;
+  text-align: center;
+  background: var(--coral-soft);
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.safety-mini-strip {
+  background: #fff5f8;
+  border: 1px solid #fbcfe8;
+  color: #9d174d;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 12px;
 }
 
 .form-group {
@@ -1222,7 +1500,7 @@ textarea {
 .form-group select,
 .form-group textarea {
   width: 100%;
-  border: 1px solid #d9d0c1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 9px 11px;
   font-size: 0.9rem;
@@ -1243,10 +1521,10 @@ textarea {
 
 .avatar-option {
   border: 1.5px solid var(--border);
-  background: var(--bg);
+  background: #fff;
   border-radius: 10px;
-  padding: 8px 0;
-  font-size: 1.3rem;
+  padding: 7px 0;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 
@@ -1255,14 +1533,19 @@ textarea {
   background: var(--coral-soft);
 }
 
+.profile-consent-link-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
 .photo-dropzone {
-  border: 2px dashed #d6cbb8;
+  border: 2px dashed var(--border);
   border-radius: 14px;
   background: var(--bg);
-  padding: 16px;
+  padding: 14px;
   text-align: center;
   cursor: pointer;
-  position: relative;
 }
 
 .hidden-file-input {
@@ -1284,16 +1567,14 @@ textarea {
   color: var(--ink-muted);
 }
 
-.photo-preview-wrap {
-  position: relative;
-}
-
 .photo-preview-wrap img {
   width: 100%;
-  max-height: 240px;
-  object-fit: contain;
+  max-height: 260px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   border-radius: 10px;
   display: block;
+  margin: 0 auto;
 }
 
 .remove-photo-btn {
@@ -1306,6 +1587,50 @@ textarea {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.photo-filter-section {
+  margin-top: 10px;
+}
+
+.filter-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.photo-filter-bar,
+.hashtag-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.ig-filter-chip,
+.hashtag-chip {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ig-filter-chip.active {
+  background: var(--ig-gradient);
+  border-color: transparent;
+  color: #fff;
+}
+
+.hashtag-chip {
+  background: var(--sky-soft);
+  border-color: #bfdbfe;
+  color: var(--ig-blue-dark);
 }
 
 /* ── 라이트박스 ─────────────────────────────────────────────────────────── */
@@ -1375,18 +1700,18 @@ textarea {
 .pin-row {
   display: flex;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .pin-row input {
   flex: 1;
-  border: 1px solid #d4cbbd;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 7px 10px;
 }
 
 .admin-section {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-light);
   padding-top: 14px;
   margin-top: 14px;
 }
@@ -1406,7 +1731,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 260px;
+  max-height: 220px;
   overflow-y: auto;
 }
 
@@ -1415,7 +1740,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: 10px;
   padding: 8px 10px;
   font-size: 0.82rem;
@@ -1446,7 +1771,7 @@ textarea {
   bottom: 78px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 100;
+  z-index: 140;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1503,7 +1828,11 @@ textarea {
     display: none;
   }
 
-  .feed-grid,
+  .ig-story-shell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .phrase-grid,
   .song-grid,
   .top-combo-grid,
@@ -1518,12 +1847,13 @@ textarea {
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   }
 
   .mobile-nav-btn {
@@ -1534,21 +1864,43 @@ textarea {
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 5px 0;
+    padding: 4px 0;
     cursor: pointer;
   }
 
   .mobile-nav-btn.active {
-    color: var(--coral-dark);
+    color: var(--ink);
     font-weight: 800;
   }
 
+  .mobile-plus-btn {
+    border: none;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .mobile-plus-btn .plus-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--ig-gradient);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px rgba(225, 48, 108, 0.3);
+  }
+
   .m-icon {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
   }
 
   .m-label {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
 
   .demo-banner {

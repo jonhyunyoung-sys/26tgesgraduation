@@ -248,6 +248,9 @@
       if (targetType === 'post') {
         db.posts = db.posts.filter((p) => p.id !== targetId);
         db.comments = db.comments.filter((c) => c.postId !== targetId);
+        if (Array.isArray(db.reports)) {
+          db.reports = db.reports.filter((r) => r.postId !== targetId);
+        }
       } else if (targetType === 'comment') {
         db.comments = db.comments.filter((c) => c.id !== targetId);
       } else if (targetType === 'phrase') {
@@ -259,6 +262,36 @@
       }
       saveDemoDb(db);
       return { ok: true };
+    }
+
+    async recordConsent(payload) {
+      if (this.mode === 'live') {
+        return this._postLive({ action: 'recordConsent', ...payload });
+      }
+      const db = loadDemoDb();
+      db.consentCount = Number(db.consentCount || 0) + 1;
+      saveDemoDb(db);
+      return { ok: true, consentCount: db.consentCount };
+    }
+
+    async reportPost(payload) {
+      if (this.mode === 'live') {
+        return this._postLive({ action: 'reportPost', ...payload });
+      }
+      const db = loadDemoDb();
+      db.reports = Array.isArray(db.reports) ? db.reports : [];
+      const report = {
+        id: makeId('rep'),
+        createdAt: new Date().toISOString(),
+        postId: payload.postId,
+        reporterClass: payload.reporterClass,
+        reporterName: payload.reporterName,
+        reason: payload.reason,
+        detail: payload.detail || '',
+      };
+      db.reports.unshift(report);
+      saveDemoDb(db);
+      return { ok: true, report };
     }
 
     async adminUpdateSettings(pin, settings) {
@@ -282,9 +315,9 @@
   }
 
   /**
-   * 이미지 파일을 브라우저에서 최대 maxSize px로 리사이즈 후 JPEG Base64 반환
+   * 이미지 파일을 브라우저에서 최대 maxSize px로 리사이즈 후 (선택한 필터 적용) JPEG Base64 반환
    */
-  function compressImageFile(file, maxSize = 1080, quality = 0.78) {
+  function compressImageFile(file, maxSize = 1080, quality = 0.8, cssFilter = 'none') {
     return new Promise((resolve, reject) => {
       if (!file || !file.type || !file.type.startsWith('image/')) {
         reject(new Error('이미지 파일(JPG, PNG, WEBP 등)만 올릴 수 있어요.'));
@@ -313,7 +346,13 @@
           const ctx = canvas.getContext('2d');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, width, height);
+          if (cssFilter && cssFilter !== 'none' && 'filter' in ctx) {
+            ctx.filter = cssFilter;
+          }
           ctx.drawImage(img, 0, 0, width, height);
+          if ('filter' in ctx) {
+            ctx.filter = 'none';
+          }
 
           const dataUrl = canvas.toDataURL('image/jpeg', quality);
           const base64 = dataUrl.split(',')[1] || '';

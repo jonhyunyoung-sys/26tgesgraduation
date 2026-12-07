@@ -24,6 +24,8 @@ const SHEET_NAMES = {
   SETTINGS: 'Settings',
   POST_LIKES: 'PostLikes',
   HIDDEN_POSTS: 'HiddenPosts',
+  CONSENT_LOGS: 'ConsentLogs',
+  REPORTS: 'Reports',
 };
 
 const HEADERS = {
@@ -72,12 +74,22 @@ const HEADERS = {
   Settings: ['key', 'value'],
   PostLikes: ['postId', 'likedBy'],
   HiddenPosts: ['postId', 'hiddenAt'],
+  ConsentLogs: ['id', 'agreedAt', 'clientId', 'authorClass', 'authorName', 'consentVersion'],
+  Reports: ['id', 'createdAt', 'postId', 'reporterClass', 'reporterName', 'reason', 'detail'],
 };
+
+const BANNED_WORDS_GAS = [
+  '시발', '씨발', 'ㅅㅂ', 'ㅆㅂ',
+  '병신', 'ㅂㅅ', '지랄', 'ㅈㄹ',
+  '개새끼', '새끼', '미친놈', '미친년',
+  '존나', 'ㅈㄴ', '꺼져', '뒤져', '닥쳐',
+  '찐따', '장애인', '느금마', '엠창',
+];
 
 const DEFAULT_SETTINGS = {
   currentStage: '1',
   votingOpen: 'true',
-  notice: '우리 손으로 만드는 6학년 졸업 영상! 사진도 올리고 문구·노래에 투표해 주세요 🎬',
+  notice: '퇴계초 6학년 졸업 영상 제작소 퇴계스타그램! 예의와 사진 동의를 지켜 즐겁게 참여해요 🎬',
   adminPin: '2026',
 };
 
@@ -193,6 +205,10 @@ function doPost(e) {
         return jsonResponse_(handleAdminDelete_(ss, body));
       case 'adminUpdateSettings':
         return jsonResponse_(handleAdminUpdateSettings_(ss, body));
+      case 'recordConsent':
+        return jsonResponse_(handleRecordConsent_(ss, body));
+      case 'reportPost':
+        return jsonResponse_(handleReportPost_(ss, body));
       default:
         return jsonResponse_({ ok: false, error: '알 수 없는 action: ' + action });
     }
@@ -496,6 +512,9 @@ function handleCreatePost_(ss, body) {
   if (!authorClass || !authorName || !caption) {
     return { ok: false, error: '반, 이름, 이야기를 모두 입력해 주세요.' };
   }
+  if (containsBannedWord_(caption)) {
+    return { ok: false, error: '친구에게 상처가 될 수 있는 비방·욕설 표현은 등록할 수 없습니다.' };
+  }
 
   let imageUrl = '';
   if (body.imageBase64) {
@@ -611,6 +630,9 @@ function handleAddComment_(ss, body) {
   if (!postId || !authorClass || !authorName || !text) {
     return { ok: false, error: '댓글 내용을 입력해 주세요.' };
   }
+  if (containsBannedWord_(text)) {
+    return { ok: false, error: '친구에게 상처가 될 수 있는 비방·욕설 표현은 등록할 수 없습니다.' };
+  }
 
   const commentInput = {
     postId,
@@ -664,6 +686,9 @@ function handleAddPhrase_(ss, body) {
   const clientId = sanitizeText_(body.clientId, 60);
   if (!text || !authorClass || !authorName) {
     return { ok: false, error: '문구와 작성자 정보를 입력해 주세요.' };
+  }
+  if (containsBannedWord_(text)) {
+    return { ok: false, error: '친구에게 상처가 될 수 있는 비방·욕설 표현은 등록할 수 없습니다.' };
   }
 
   const votedBy = clientId ? [clientId] : [];
@@ -788,11 +813,62 @@ function handleAdminDelete_(ss, body) {
   deleteRowsByColValue_(ss.getSheetByName(sheetName), 0, targetId);
   if (targetType === 'post') {
     deleteRowsByColValue_(ss.getSheetByName(SHEET_NAMES.COMMENTS), 1, targetId);
+    deleteRowsByColValue_(ss.getSheetByName(SHEET_NAMES.REPORTS), 2, targetId);
     // 패들렛 API에는 삭제 엔드포인트가 없어 웹앱 피드에서 숨김 처리합니다.
     const hiddenSheet = ss.getSheetByName(SHEET_NAMES.HIDDEN_POSTS);
     hiddenSheet.appendRow([targetId, new Date().toISOString()]);
   }
   return { ok: true };
+}
+
+function handleRecordConsent_(ss, body) {
+  const clientId = sanitizeText_(body.clientId, 60);
+  const authorClass = sanitizeText_(body.authorClass, 20);
+  const authorName = sanitizeText_(body.authorName, 20);
+  const consentVersion = sanitizeText_(body.consentVersion, 40) || '2026-toegye-v1';
+  if (!clientId || !authorClass || !authorName) {
+    return { ok: false, error: '동의자 정보가 누락되었습니다.' };
+  }
+  const sheet = ss.getSheetByName(SHEET_NAMES.CONSENT_LOGS);
+  sheet.appendRow([
+    makeId_('cns'),
+    new Date().toISOString(),
+    clientId,
+    authorClass,
+    authorName,
+    consentVersion,
+  ]);
+  return { ok: true, consentCount: Math.max(0, sheet.getLastRow() - 1) };
+}
+
+function handleReportPost_(ss, body) {
+  const postId = sanitizeText_(body.postId, 60);
+  const reporterClass = sanitizeText_(body.reporterClass, 20);
+  const reporterName = sanitizeText_(body.reporterName, 20);
+  const reason = sanitizeText_(body.reason, 80);
+  const detail = sanitizeText_(body.detail, 240);
+  if (!postId || !reporterClass || !reporterName || !reason) {
+    return { ok: false, error: '신고 사유와 신고자 정보를 입력해 주세요.' };
+  }
+  const report = {
+    id: makeId_('rep'),
+    createdAt: new Date().toISOString(),
+    postId,
+    reporterClass,
+    reporterName,
+    reason,
+    detail,
+  };
+  ss.getSheetByName(SHEET_NAMES.REPORTS).appendRow([
+    report.id,
+    report.createdAt,
+    report.postId,
+    report.reporterClass,
+    report.reporterName,
+    report.reason,
+    report.detail,
+  ]);
+  return { ok: true, report };
 }
 
 function handleAdminUpdateSettings_(ss, body) {
@@ -990,12 +1066,27 @@ function readAllData_(ss) {
     }));
   }
 
+  const consentSheet = ss.getSheetByName(SHEET_NAMES.CONSENT_LOGS);
+  const consentCount = Math.max(0, consentSheet.getLastRow() - 1);
+  const reportsRows = ss.getSheetByName(SHEET_NAMES.REPORTS).getDataRange().getValues();
+  const reports = reportsRows.slice(1).map((r) => ({
+    id: String(r[0]),
+    createdAt: String(r[1]),
+    postId: String(r[2]),
+    reporterClass: String(r[3]),
+    reporterName: String(r[4]),
+    reason: String(r[5]),
+    detail: String(r[6]),
+  }));
+
   return {
     posts,
     comments,
     phrases,
     songs,
     padlet,
+    reports,
+    consentCount,
     settings: readPublicSettings_(ss),
   };
 }
@@ -1146,6 +1237,16 @@ function escapeHtmlGas_(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function containsBannedWord_(text) {
+  const normalized = String(text || '').toLowerCase().replace(/\s+/g, '');
+  for (let i = 0; i < BANNED_WORDS_GAS.length; i++) {
+    if (normalized.indexOf(BANNED_WORDS_GAS[i]) >= 0) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function makeId_(prefix) {
