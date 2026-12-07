@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2026 6학년 졸업 영상 제작소</title>
+  <meta name="description" content="6학년 학생들이 함께 만드는 졸업 영상 제작 SNS & 문구·배경음악 투표 공간" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 상단 헤더 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo" aria-hidden="true">🎬</div>
+        <div class="brand-texts">
+          <h1 id="siteTitle" class="brand-title">2026 6학년 졸업 영상 제작소</h1>
+          <p id="siteSubtitle" class="brand-subtitle">우리가 직접 만드는 마지막 영화</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="connectionBadge" class="conn-badge is-connecting" title="서버 연결 상태 확인">
+          <span class="conn-dot"></span>
+          <span id="connectionText">연결 중...</span>
+        </button>
+
+        <button type="button" id="staffPassBtn" class="staff-pass-btn">
+          <span id="staffPassAvatar">👤</span>
+          <span id="staffPassLabel">스태프 등록</span>
+        </button>
+
+        <button type="button" id="adminBtn" class="icon-btn" title="선생님 관리자 모드" aria-label="선생님 관리자 모드">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 데모/안내 배너 -->
+    <section id="demoBanner" class="demo-banner hidden" aria-live="polite">
+      <div class="demo-banner-text">
+        <strong>🟡 미리보기 모드:</strong> 현재 Apps Script 백엔드 배포가 아직 완료되지 않아 브라우저 임시 저장소로 체험 중입니다.
+        선생님이 <code>apps-script/Code.gs</code>를 배포하면 모든 반 친구들과 실시간으로 공유됩니다!
+      </div>
+      <button type="button" id="retryConnectBtn" class="btn-outline-sm">다시 연결</button>
+    </section>
+
+    <!-- 선생님 공지 + 제작 진행률 카드 -->
+    <section class="studio-hero">
+      <div class="notice-strip">
+        <span class="notice-badge">📢 제작 공지</span>
+        <p id="noticeText" class="notice-text">우리 손으로 만드는 6학년 졸업 영상! 사진도 올리고 문구·노래에 투표해 주세요 🎬</p>
+      </div>
+
+      <div class="studio-stats-row">
+        <div class="stat-pill">
+          <span class="stat-num" id="statPostsCount">0</span>
+          <span class="stat-label">사진·제작 기록</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statPhrasesCount">0</span>
+          <span class="stat-label">후보 문구</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statSongsCount">0</span>
+          <span class="stat-label">추천 음악</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statVotesCount">0</span>
+          <span class="stat-label">총 투표 수</span>
+        </div>
+      </div>
+
+      <div class="stage-stepper" id="stageStepper" aria-label="졸업 영상 제작 단계"></div>
+    </section>
+
+    <!-- 데스크톱 탭 내비게이션 -->
+    <nav class="desktop-tabs" aria-label="주요 메뉴">
+      <button type="button" class="tab-btn active" data-tab="feed">📸 제작 피드</button>
+      <button type="button" class="tab-btn" data-tab="phrases">💬 문구 투표</button>
+      <button type="button" class="tab-btn" data-tab="music">🎵 음악 투표</button>
+      <button type="button" class="tab-btn" data-tab="studio">🎬 제작 현황</button>
+    </nav>
+
+    <!-- 탭 1: SNS 제작 피드 -->
+    <section id="tab-feed" class="tab-panel active">
+      <div class="panel-toolbar">
+        <div id="feedFilters" class="chip-scroll" role="tablist" aria-label="피드 카테고리"></div>
+        <button type="button" id="openNewPostBtn" class="btn-primary">
+          <span>📷</span>
+          <span>사진·소식 올리기</span>
+        </button>
+      </div>
+
+      <div id="feedGrid" class="feed-grid"></div>
+      <div id="feedEmpty" class="empty-state hidden">
+        <div class="empty-emoji">📷</div>
+        <p>아직 올라온 소식이 없어요. 첫 번째 촬영 인증샷을 올려볼까요?</p>
+      </div>
+    </section>
+
+    <!-- 탭 2: 졸업 문구 투표 -->
+    <section id="tab-phrases" class="tab-panel hidden">
+      <div class="panel-toolbar">
+        <div id="phraseFilters" class="chip-scroll" role="tablist" aria-label="문구 구간 필터"></div>
+        <button type="button" id="openNewPhraseBtn" class="btn-primary">
+          <span>✍️</span>
+          <span>문구 제안하기</span>
+        </button>
+      </div>
+
+      <div class="vote-guide-box">
+        <span>💡 영상 자막으로 넣고 싶은 문구에 <strong>투표(중복 가능)</strong>하거나 직접 새로운 문구를 제안해 보세요!</span>
+        <span id="phraseVotingStatus" class="voting-pill is-open">투표 진행 중</span>
+      </div>
+
+      <div id="phraseList" class="phrase-grid"></div>
+      <div id="phraseEmpty" class="empty-state hidden">
+        <div class="empty-emoji">💬</div>
+        <p>해당 구간의 문구가 아직 없어요. 멋진 자막 문구를 제안해 주세요!</p>
+      </div>
+    </section>
+
+    <!-- 탭 3: 배경음악 투표 -->
+    <section id="tab-music" class="tab-panel hidden">
+      <div class="panel-toolbar">
+        <div id="songFilters" class="chip-scroll" role="tablist" aria-label="음악 분위기 필터"></div>
+        <button type="button" id="openNewSongBtn" class="btn-primary">
+          <span>🎵</span>
+          <span>노래 추천하기</span>
+        </button>
+      </div>
+
+      <div class="vote-guide-box">
+        <span>🎧 각 장면에 어울리는 배경음악을 추천하고 투표하세요! (미리듣기 버튼으로 유튜브에서 바로 들어볼 수 있어요)</span>
+        <span id="songVotingStatus" class="voting-pill is-open">투표 진행 중</span>
+      </div>
+
+      <div id="songList" class="song-grid"></div>
+      <div id="songEmpty" class="empty-state hidden">
+        <div class="empty-emoji">🎵</div>
+        <p>아직 추천된 노래가 없어요. 우리 반 추억에 어울리는 곡을 추천해 주세요!</p>
+      </div>
+    </section>
+
+    <!-- 탭 4: 제작 현황 & 1위 미리보기 -->
+    <section id="tab-studio" class="tab-panel hidden">
+      <div class="studio-dashboard">
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🏆 현재 실시간 1위 조합 미리보기</h2>
+            <span class="sub-hint">친구들 투표로 실시간 업데이트돼요!</span>
+          </div>
+          <div id="topComboPreview" class="top-combo-grid"></div>
+        </div>
+
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🎞️ 영상 구간별 모인 자료</h2>
+            <span class="sub-hint">모든 구간에 사진이 고르게 모이고 있는지 확인해요</span>
+          </div>
+          <div id="sectionProgressGrid" class="section-progress-grid"></div>
+        </div>
+
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🏫 반별 참여 랭킹</h2>
+            <span class="sub-hint">사진 · 문구 · 음악 참여 합계</span>
+          </div>
+          <div id="classParticipationList" class="class-rank-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 모바일 하단 탭 바 -->
+  <nav class="mobile-bottom-nav" aria-label="하단 메뉴">
+    <button type="button" class="mobile-nav-btn active" data-tab="feed">
+      <span class="m-icon">📸</span>
+      <span class="m-label">피드</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="phrases">
+      <span class="m-icon">💬</span>
+      <span class="m-label">문구투표</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="music">
+      <span class="m-icon">🎵</span>
+      <span class="m-label">음악투표</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="studio">
+      <span class="m-icon">🎬</span>
+      <span class="m-label">제작현황</span>
+    </button>
+  </nav>
+
+  <!-- 모달 1: 스태프 등록 (반/이름/캐릭터) -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">🎬 제작 스태프 등록</h2>
+        <button type="button" class="modal-close" data-close-modal="profileModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="profileForm" class="modal-body">
+        <p class="modal-desc">사진을 올리거나 문구·음악에 투표할 때 표시될 내 이름표예요!</p>
+        <div class="form-group">
+          <label for="profileClass">반 / 소속</label>
+          <select id="profileClass" required></select>
+        </div>
+        <div class="form-group">
+          <label for="profileName">이름 (또는 별명)</label>
+          <input type="text" id="profileName" maxlength="12" placeholder="예: 김하늘" required />
+        </div>
+        <div class="form-group">
+          <label>내 스태프 캐릭터</label>
+          <div id="avatarPicker" class="avatar-picker"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary full-width">스태프 카드 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 2: 새 제작 소식/사진 올리기 -->
+  <div id="postModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="postModalTitle">📷 제작 소식·사진 올리기</h2>
+        <button type="button" class="modal-close" data-close-modal="postModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="postForm" class="modal-body">
+        <div class="form-group">
+          <label>사진 첨부 (선택이지만 사진이 있으면 좋아요!)</label>
+          <div id="photoDropzone" class="photo-dropzone">
+            <input type="file" id="postImageInput" accept="image/*" class="hidden-file-input" />
+            <div id="photoPlaceholder" class="photo-placeholder">
+              <div class="upload-icon">🖼️</div>
+              <p><strong>여기를 눌러 사진 고르기</strong></p>
+              <span>자동으로 용량을 줄여서 빠르게 올려드려요</span>
+            </div>
+            <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+              <img id="photoPreviewImg" src="" alt="업로드 미리보기" />
+              <button type="button" id="removePhotoBtn" class="remove-photo-btn">사진 빼기 ✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="postCategory">글 종류</label>
+            <select id="postCategory" required></select>
+          </div>
+          <div class="form-group">
+            <label for="postSection">들어갈 영상 구간</label>
+            <select id="postSection" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="postCaption">이야기 적기</label>
+          <textarea id="postCaption" rows="3" maxlength="300" placeholder="예: 점심시간에 복도에서 1차 인터뷰 찍었어요! 다들 너무 잘해서 깜짝 놀람 😆" required></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="postModal">취소</button>
+          <button type="submit" id="submitPostBtn" class="btn-primary">피드에 올리기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 3: 졸업 문구 제안하기 -->
+  <div id="phraseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="phraseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="phraseModalTitle">✍️ 졸업 영상 자막 문구 제안</h2>
+        <button type="button" class="modal-close" data-close-modal="phraseModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="phraseForm" class="modal-body">
+        <div class="form-group">
+          <label for="phraseSection">어느 장면에 나올 문구인가요?</label>
+          <select id="phraseSection" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="phraseText">자막 문구 (최대 60자)</label>
+          <input type="text" id="phraseText" maxlength="60" placeholder="예: 키는 자랐고, 마음은 더 자랐습니다" required />
+        </div>
+
+        <div class="form-group">
+          <label>🎬 실제 영상 화면 미리보기</label>
+          <div class="cinema-preview">
+            <span id="previewSectionBadge" class="cinema-badge">🌅 오프닝</span>
+            <p id="previewPhraseText" class="cinema-caption">여기에 입력한 문구가 영화 자막처럼 표시됩니다</p>
+            <span class="cinema-sub">2026 6학년 졸업 기념 영상</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="phraseModal">취소</button>
+          <button type="submit" id="submitPhraseBtn" class="btn-primary">문구 등록하고 투표 시작</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 4: 배경음악 추천하기 -->
+  <div id="songModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="songModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="songModalTitle">🎵 졸업 영상 배경음악 추천</h2>
+        <button type="button" class="modal-close" data-close-modal="songModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="songForm" class="modal-body">
+        <div class="form-group">
+          <label for="songMood">어떤 분위기의 장면인가요?</label>
+          <select id="songMood" required></select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="songTitle">노래 제목</label>
+            <input type="text" id="songTitle" maxlength="50" placeholder="예: 나의 사춘기에게" required />
+          </div>
+          <div class="form-group">
+            <label for="songArtist">가수 / 연주자</label>
+            <input type="text" id="songArtist" maxlength="40" placeholder="예: 볼빨간사춘기" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="songReason">추천 이유 (왜 우리 영상에 어울릴까요?)</label>
+          <textarea id="songReason" rows="2" maxlength="160" placeholder="예: 가사가 졸업할 때 기분과 딱 맞고 멜로디가 따뜻해요!" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="songYoutube">유튜브 링크 (선택사항 · 비워두면 자동 검색 링크 생성)</label>
+          <input type="url" id="songYoutube" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="songModal">취소</button>
+          <button type="submit" id="submitSongBtn" class="btn-primary">노래 후보에 올리기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 5: 사진 크게 보기 라이트박스 -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" data-close-modal="lightboxModal" aria-label="닫기">✕</button>
+      <img id="lightboxImg" src="" alt="확대 사진" />
+      <div class="lightbox-info">
+        <div id="lightboxMeta" class="lightbox-meta"></div>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 6: 선생님 관리자 모드 -->
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">⚙️ 선생님 관리자 모드</h2>
+        <button type="button" class="modal-close" data-close-modal="adminModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="admin-pin-box">
+          <label for="adminPinInput">관리자 PIN 번호</label>
+          <div class="pin-row">
+            <input type="password" id="adminPinInput" maxlength="20" placeholder="기본 PIN: 2026" value="" />
+            <button type="button" id="copySummaryBtn" class="btn-outline-sm">📋 투표 결과 요약 복사</button>
+          </div>
+          <small>Apps Script 설정에서 기본 PIN(2026)을 바꿀 수 있습니다.</small>
+        </div>
+
+        <form id="adminSettingsForm" class="admin-section">
+          <h3>📢 제작 단계 & 공지 설정</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="adminStageSelect">현재 제작 단계</label>
+              <select id="adminStageSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="adminVotingOpen">문구·음악 투표 상태</label>
+              <select id="adminVotingOpen">
+                <option value="true">🟢 투표 진행 중</option>
+                <option value="false">🔒 투표 마감</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adminNoticeInput">상단 공지 문구</label>
+            <input type="text" id="adminNoticeInput" maxlength="120" />
+          </div>
+          <div class="admin-actions-row">
+            <button type="submit" class="btn-primary">설정 저장하기</button>
+            <button type="button" id="resetDemoBtn" class="btn-ghost hidden">미리보기 데이터 초기화</button>
+          </div>
+        </form>
+
+        <div class="admin-section">
+          <h3>🧹 게시물·문구·음악 관리 (부적절한 글 삭제)</h3>
+          <div id="adminModerationList" class="moderation-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
