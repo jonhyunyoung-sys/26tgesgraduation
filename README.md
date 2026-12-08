@@ -3,8 +3,6 @@
 퇴계초등학교 6학년 학생들이 **인스타그램처럼 친숙한 화면**에서 직접 사진을 꾸며 올리고, 졸업 영상에 들어갈 **자막 문구와 배경음악(BGM)을 투표**로 결정하는 참여형 웹앱입니다.
 
 - **프론트엔드 (GitHub Pages)**: `https://jonhyunyoung-sys.github.io/26tgesgraduation/`
-- **연동 패들렛 보드**: `https://padlet.com/TGES/padlet-s0266fhgd2uor9dsy0ek` (`우리의 졸업영상 만들기`, ID: `s0266fhgd2uor9dsy0ek`)
-- **백엔드 (Google Apps Script 배포 ID)**: `AKfycbxGaJUi2rUxthqsErryTP3h-dfIWJxMOU8pVjiqP__lI9AjpOJjtc_vL9VXBRB5mAzMdi`
 
 ---
 
