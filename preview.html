@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="pages-preview" content="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>퇴계스타그램 — 퇴계초 6학년 졸업 영상 제작소</title>
+  <meta name="description" content="퇴계초등학교 6학년 학생들이 함께 만드는 인스타그램 스타일 졸업 영상 제작소" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="ui-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol><symbol id="ui-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="ui-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol><symbol id="ui-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="ui-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol><symbol id="ui-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol></svg>
+  <section id="loginScreen" class="login-screen hidden" aria-labelledby="loginTitle">
+    <div class="login-layout">
+      <figure class="film-cover">
+        <img src="assets/camera.png" alt="필름 카메라로 한 장면을 촬영하는 모습" width="512" height="512">
+        <figcaption><span>퇴계초등학교</span><strong>우리의 졸업 영화</strong><span>6학년 공동 제작 · 2026</span></figcaption>
+      </figure>
+      <div class="login-card student-access-card">
+        <div class="camera-mark" aria-hidden="true"></div><h1 id="loginTitle">퇴계스타그램</h1>
+        <p id="accessIntro">처음 한 번 등록하면 이 기기에서 계속 로그인할 수 있어요.</p>
+        <nav class="access-tabs" aria-label="로그인 방식"><button type="button" data-access-mode="register" class="active" aria-pressed="true">처음 등록</button><button type="button" data-access-mode="student" aria-pressed="false">학생 로그인</button><button type="button" data-access-mode="staff" aria-pressed="false">교사·예시 계정</button></nav>
+        <form id="studentAccessForm">
+          <div class="form-row-2"><div><label for="studentClass">학급</label><select id="studentClass" required></select></div><div><label for="studentSeat">출석번호</label><select id="studentSeat" required></select></div></div>
+          <div class="registration-only"><label for="studentName">이름</label><input id="studentName" autocomplete="name" maxlength="30" placeholder="명렬표에 등록된 이름" required></div>
+          <label for="studentPin">비밀번호 · 숫자 4자리</label><input id="studentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password" required placeholder="숫자 4자리">
+          <div class="registration-only"><label for="studentNickname">별명</label><input id="studentNickname" autocomplete="nickname" maxlength="12" required placeholder="친구들에게 보여줄 별명"></div>
+          <details id="studentTerms" class="registration-only registration-terms"><summary>이용 약속 및 사진 활용 동의 <span id="studentTermsCount">0 / 5</span></summary><div id="studentConsentItems"></div></details>
+          <p id="studentAccessError" class="access-error" role="alert"></p><button id="studentAccessBtn" type="submit" class="btn-ig-primary">등록하고 시작하기</button>
+          <small class="access-device-note">로그인 유지 30일 · 다시 접속하면 연장됩니다. 함께 쓰는 기기에서는 사용 후 로그아웃하세요.</small>
+        </form>
+        <form id="loginForm" class="hidden">
+          <label for="loginId">아이디</label><input id="loginId" autocomplete="username" autocapitalize="characters" required maxlength="32">
+          <label for="loginCode">접속 코드</label><input id="loginCode" type="password" autocomplete="current-password" required maxlength="64">
+          <button class="btn-ig-primary" id="loginBtn">로그인</button><div id="loginError" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+  <!-- 상단 인스타그램 스타일 헤더 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#ui-camera"></use></svg></div>
+        <div class="brand-texts">
+          <h1 id="siteTitle" class="brand-title">퇴계스타그램</h1>
+          <p id="siteSubtitle" class="brand-subtitle">퇴계초 6학년 졸업 영상 제작소</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="headerNewPostBtn" class="ig-plus-header-btn" title="새 사진 올리기" aria-label="새 사진 올리기">
+          <span>＋</span>
+        </button>
+
+        <button type="button" id="connectionBadge" class="conn-badge is-connecting" title="서버 연결 상태 확인">
+          <span class="conn-dot"></span>
+          <span id="connectionText">연결 중...</span>
+        </button>
+
+        <button type="button" id="staffPassBtn" class="staff-pass-btn" title="내 스태프 프로필 및 약속 보기">
+          <span id="staffPassAvatar">👤</span>
+          <span id="staffPassLabel">스태프 등록</span>
+        </button>
+
+        <button type="button" id="adminBtn" class="icon-btn" title="선생님 관리자 모드" aria-label="선생님 관리자 모드">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 데모/안내 배너 -->
+    <section id="demoBanner" class="demo-banner hidden" aria-live="polite">
+      <div class="demo-banner-text">
+        <strong>미리보기</strong> 가상 학급입니다. 연습 투표와 업로드는 이 탭에만 저장됩니다.
+        <a id="pagesHomeLink" class="hidden" href="./">제작실 입구로</a>
+      </div>
+      <button type="button" id="retryConnectBtn" class="btn-outline-sm">다시 연결</button>
+    </section>
+
+    <!-- 선생님 공지 + 제작 진행률 카드 -->
+    <section class="studio-hero">
+      <div class="notice-strip">
+        <span class="notice-badge">📢 공지</span>
+        <p id="noticeText" class="notice-text">퇴계초 6학년 졸업 영상 제작소 퇴계스타그램! 예의와 사진 동의를 지켜 즐겁게 참여해요 🎬</p>
+      </div>
+
+      <div class="studio-stats-row">
+        <div class="stat-pill">
+          <span class="stat-num" id="statPostsCount">0</span>
+          <span class="stat-label">올라온 사진</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statPhrasesCount">0</span>
+          <span class="stat-label">후보 문구</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statSongsCount">0</span>
+          <span class="stat-label">추천 음악</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statVotesCount">0</span>
+          <span class="stat-label">총 투표 수</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 데스크톱·아이패드 탭 내비게이션 -->
+    <nav class="desktop-tabs" aria-label="주요 메뉴">
+      <button type="button" class="tab-btn active" data-tab="home" aria-label="홈"><svg class="ui-icon" aria-hidden="true"><use href="#ui-home"></use></svg><span>홈</span></button>
+      <button type="button" class="tab-btn" data-tab="feed" aria-label="피드"><svg class="ui-icon" aria-hidden="true"><use href="#ui-camera"></use></svg><span>피드</span></button>
+      <button type="button" class="tab-btn" data-tab="phrases" aria-label="문구 투표"><svg class="ui-icon" aria-hidden="true"><use href="#ui-comment"></use></svg><span>문구 투표</span></button>
+      <button type="button" class="tab-btn" data-tab="music" aria-label="음악 투표"><svg class="ui-icon" aria-hidden="true"><use href="#ui-music"></use></svg><span>음악 투표</span></button>
+      <button type="button" class="tab-btn" data-tab="studio" aria-label="제작 현황"><svg class="ui-icon" aria-hidden="true"><use href="#ui-film"></use></svg><span>제작 현황</span></button>
+      <span class="swipe-hint" aria-hidden="true">⇄ 좌우 슬라이드</span>
+    </nav>
+
+    <section id="tab-home" class="tab-panel active">
+      <section class="ranking-hero" aria-labelledby="rankingTitle">
+        <div class="ranking-heading"><div><h2 id="rankingTitle">학급 랭킹 <span class="ranking-top-label">TOP 5</span></h2></div><button class="btn-outline-sm" data-jump-tab="feed">피드 보기</button></div>
+        <p id="rosterSummary" class="roster-summary" aria-live="polite"></p>
+        <p class="ranking-note">공유한 사진·스토리·쇼츠 수 ÷ 우리 반 학생 수 · 동점은 공동 순위</p>
+        <div id="classRanking" class="class-leaderboard" aria-live="polite"></div>
+      </section>
+
+      <details class="coin-studio"><summary class="coin-summary"><span>내 코인</span><span class="coin-summary-right"><strong id="coinBalance">0 코인</strong><span class="coin-shop-link">상점 보기</span></span></summary><p>자료 공유 10 · 친구 게시물 댓글 2 · 좋아요 1코인</p><small>하루 보상 한도는 공유 5건, 댓글 5건, 좋아요 10건이에요. 같은 자료와 같은 게시물 활동에는 한 번 보상해요.</small><div id="coinShop" class="coin-shop"></div></details>
+      <!-- 메인 화면 대형 실시간 투표 현황 보드 -->
+      <section id="homeVoteSpotlight" class="vote-spotlight" aria-labelledby="spotlightTitle">
+        <div class="spotlight-header">
+          <div class="spotlight-title-wrap">
+            <h2 id="spotlightTitle">졸업 영상 투표</h2>
+            <p id="homeVoteBudget" class="spotlight-budget">내 남은 표 확인 중...</p>
+          </div>
+          <div class="spotlight-actions">
+            <span id="homeVotingStatus" class="voting-pill is-open">투표 진행 중</span>
+          </div>
+        </div>
+
+        <div id="homeVoteGrid" class="spotlight-grid">
+          <div class="spotlight-col">
+            <div class="spotlight-col-head">
+              <h3>배경음악</h3>
+              <button type="button" class="spotlight-more-btn" data-jump-tab="music">전체 투표하기 →</button>
+            </div>
+            <div id="homeTopSongs" class="spotlight-list"></div>
+          </div>
+
+          <div class="spotlight-col">
+            <div class="spotlight-col-head">
+              <h3>졸업 문구</h3>
+              <button type="button" class="spotlight-more-btn" data-jump-tab="phrases">전체 투표하기 →</button>
+            </div>
+            <div id="homeTopPhrases" class="spotlight-list"></div>
+          </div>
+        </div>
+
+        <div id="homeClassBoost" class="spotlight-footer"></div>
+      </section>
+
+    </section>
+
+    <!-- 탭 1: 퇴계스타그램 피드 -->
+    <section id="tab-feed" class="tab-panel hidden">
+      <div class="padlet-sync-bar">
+        <div class="padlet-sync-info"><h2 class="feed-title">피드</h2><strong id="classMission">우리 반 미션</strong></div>
+        <div class="padlet-sync-actions">
+          <button type="button" id="refreshFeedBtn" class="btn-outline-sm">새로고침</button>
+        </div>
+      </div>
+
+      <!-- 스토리와 게시물 분류 -->
+      <nav id="feedAudienceTabs" class="feed-audience-tabs" aria-label="자료 공개 범위">
+        <button type="button" class="active" data-feed-audience="all" aria-pressed="true"><svg class="ui-icon" aria-hidden="true"><use href="#ui-camera"></use></svg><span>모두</span></button>
+        <button type="button" data-feed-audience="others" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#ui-film"></use></svg><span>다른 반</span></button>
+        <button type="button" data-feed-audience="class" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#ui-home"></use></svg><span>우리 반</span></button>
+      </nav>
+      <p id="feedAudienceHelp" class="feed-audience-help"></p>
+      <div class="feed-search-tools">
+        <div class="feed-search-field" role="search"><input id="feedSearch" type="search" maxlength="100" autocomplete="off" placeholder="내용, 작성자, 학급, 영상 제목 검색" aria-label="피드 검색"><button type="button" id="clearFeedSearch" class="hidden" aria-label="검색 지우기">✕</button></div>
+        <div class="feed-filter-row"><select id="feedFormatFilter" aria-label="게시물 형식"><option value="all">모든 형식</option><option value="photo">사진</option><option value="story">스토리</option><option value="short">쇼츠</option><option value="reference">참고 영상</option></select><select id="feedSort" aria-label="게시물 정렬"><option value="newest">최신순</option><option value="oldest">오래된순</option><option value="popular">좋아요순</option></select><span id="feedResultCount" aria-live="polite"></span></div>
+      </div>
+      <div id="feedDiscovery" class="feed-discovery">
+      <div class="ig-story-shell">
+        <div id="storyBar" class="ig-story-bar" role="tablist" aria-label="사진 스토리 필터"></div>
+        <button type="button" id="openNewPostBtn" class="btn-ig-primary">
+          <span>＋</span>
+          <span>만들기</span>
+        </button>
+      </div>
+
+      <div id="feedCategoryFilters" class="feed-category-filters" role="group" aria-label="게시물 분류"></div>
+      </div>
+      <aside class="mission-card" aria-labelledby="missionTitle">
+        <div><span class="mission-label" id="missionProgress"></span><h2 id="missionTitle">우리 반 촬영 미션</h2><p id="missionPrompt"></p></div>
+        <button type="button" id="missionShare" class="btn-outline-sm">미션 참여</button>
+      </aside>
+      <div id="feedGrid" class="ig-feed-list"></div>
+      <div id="feedEmpty" class="empty-state hidden">
+        <div class="empty-emoji">📷</div>
+        <p>아직 표시할 자료가 없어요.</p><strong>다른 메뉴나 게시물 분류를 선택해 보세요.</strong><p>사진과 영상을 올릴 때 공개 범위를 고를 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- 탭 2: 졸업 문구 투표 -->
+    <section id="tab-phrases" class="tab-panel hidden">
+      <div class="ballot-page-heading"><div><h2>문구 투표</h2><p>졸업 영상에 남길 한 문장을 골라요.</p></div><button type="button" id="openNewPhraseBtn" class="btn-ig-primary">＋ 문구 제안</button></div>
+      <div class="ballot-filter-panel"><div id="phraseFilters" class="chip-scroll" role="group" aria-label="투표 후보 분류"></div></div>
+
+      <div class="vote-guide-box">
+        <span>후보당 1표 · 선택한 후보를 다시 누르면 취소할 수 있어요.</span>
+        <strong id="phraseBudget" class="ballot-budget"></strong><span id="phraseVotingStatus" class="voting-pill is-open">투표 진행 중</span>
+      </div>
+
+      <div id="phraseList" class="phrase-grid"></div>
+      <div id="phraseEmpty" class="empty-state hidden">
+        <div class="empty-emoji">💬</div>
+        <p>해당 구간의 문구가 아직 없어요. 멋진 자막 문구를 제안해 주세요!</p>
+      </div>
+    </section>
+
+    <!-- 탭 3: 배경음악 투표 -->
+    <section id="tab-music" class="tab-panel hidden">
+      <div class="ballot-page-heading"><div><h2>음악 투표</h2><p>우리의 장면에 어울리는 음악을 골라요.</p></div><button type="button" id="openNewSongBtn" class="btn-ig-primary">＋ 음악 추천</button></div>
+      <div class="ballot-filter-panel"><div id="songFilters" class="chip-scroll" role="group" aria-label="투표 후보 분류"></div></div>
+
+      <div class="vote-guide-box">
+        <span>후보당 1표 · 미리듣기는 YouTube에서 열립니다.</span>
+        <strong id="songBudget" class="ballot-budget"></strong><span id="songVotingStatus" class="voting-pill is-open">투표 진행 중</span>
+      </div>
+
+      <div id="songList" class="song-grid"></div>
+      <div id="songEmpty" class="empty-state hidden">
+        <div class="empty-emoji">🎵</div>
+        <p>아직 추천된 노래가 없어요. 우리 반 추억에 어울리는 곡을 추천해 주세요!</p>
+      </div>
+    </section>
+
+    <!-- 탭 4: 제작 현황 & 1위 미리보기 -->
+    <section id="tab-studio" class="tab-panel hidden">
+      <div class="studio-dashboard">
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🏆 현재 실시간 1위 조합 미리보기</h2>
+            <span class="sub-hint">친구들 투표로 실시간 업데이트돼요!</span>
+          </div>
+          <div id="topComboPreview" class="top-combo-grid"></div>
+        </div>
+
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🎞️ 영상 구간별 모인 자료</h2>
+            <span class="sub-hint">모든 구간에 사진이 고르게 모이고 있는지 확인해요</span>
+          </div>
+          <div id="sectionProgressGrid" class="section-progress-grid"></div>
+        </div>
+
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h2>🏫 반별 참여 랭킹</h2>
+            <span class="sub-hint">공유 건수 ÷ 반 재학생 수 · 25%마다 부문별 1표 추가</span>
+          </div>
+          <div id="classParticipationList" class="class-rank-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 모바일 인스타그램 스타일 5칸 하단 탭 바 -->
+  <nav class="mobile-bottom-nav" aria-label="하단 메뉴">
+    <button type="button" class="mobile-nav-btn active" data-tab="home"><span class="m-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-home"></use></svg></span><span class="m-label">홈</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="feed">
+      <span class="m-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-home"></use></svg></span>
+      <span class="m-label">피드</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="phrases">
+      <span class="m-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-comment"></use></svg></span>
+      <span class="m-label">문구</span>
+    </button>
+    <button type="button" id="mobileNewPostBtn" class="mobile-plus-btn" aria-label="새 사진 올리기">
+      <span class="plus-ring">＋</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="music">
+      <span class="m-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-music"></use></svg></span>
+      <span class="m-label">음악</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="studio">
+      <span class="m-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-film"></use></svg></span>
+      <span class="m-label">현황</span>
+    </button>
+  </nav>
+
+  <!-- 모달 0 (필수 게이트): 퇴계스타그램 안전·사진 공유 사전 동의서 -->
+  <div id="consentModal" class="modal-backdrop consent-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="consentModalTitle">
+    <div class="modal-card modal-lg consent-card">
+      <div class="modal-header consent-header">
+        <div>
+          <h2 id="consentModalTitle">🛡️ 퇴계스타그램 이용 약속 및 사진 공유 동의</h2>
+          <p class="consent-sub">퇴계초 6학년 모두가 기분 좋게 참여하기 위해 5가지 약속에 모두 동의해 주세요!</p>
+        </div>
+        <button type="button" id="consentCloseBtn" class="modal-close hidden" data-close-modal="consentModal" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="consentForm" class="modal-body">
+        <div class="consent-progress-bar">
+          <span>모든 항목을 읽고 체크해 주세요</span>
+          <strong id="consentProgressText">0 / 5 동의 완료</strong>
+        </div>
+
+        <div id="consentItemsList" class="consent-items-list"></div>
+
+        <div class="consent-sign-box">
+          <h3>내 활동명으로 약속 확인하기</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="consentClass">반 / 소속</label>
+              <select id="consentClass" required></select>
+            </div>
+            <div class="form-group">
+              <label for="consentName">활동명</label>
+              <input type="text" id="consentName" maxlength="12" placeholder="별명을 입력하세요" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>내 프로필 캐릭터</label>
+            <div id="consentAvatarPicker" class="avatar-picker"></div>
+          </div>
+          <p id="consentSignPreview" class="consent-sign-preview">위 5가지 약속을 모두 지키며 즐겁게 참여하겠습니다.</p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" id="consentSubmitBtn" class="btn-ig-primary full-width" disabled>
+            모든 약속에 동의하고 퇴계스타그램 시작하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="classProfileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="classProfileTitle">
+    <div class="modal-card modal-sm"><div class="modal-header"><h2 id="classProfileTitle">우리 반 프로필</h2><button type="button" class="modal-close" data-close-modal="classProfileModal" aria-label="닫기">✕</button></div>
+      <form id="classProfileForm" class="modal-body">
+        <p id="classProfileRoom" class="modal-desc"></p>
+        <div id="classPhotoPreview" class="class-photo-preview">🏫</div>
+        <div class="form-group"><label for="classPhotoInput">학급 사진</label><input type="file" id="classPhotoInput" accept="image/*"><button type="button" id="clearClassPhoto" class="btn-outline-sm">기본 학급 아이콘 사용</button></div>
+        <div class="form-group"><label for="classProfileLabel">학급 이름</label><input id="classProfileLabel" maxlength="24" required placeholder="우리 반을 소개하는 이름"></div>
+        <div class="form-group"><label for="classProfileBio">한 줄 소개</label><input id="classProfileBio" maxlength="80" placeholder="우리 반의 특별한 한마디"></div>
+        <p id="classProfileError" role="status"></p>
+        <button class="btn-ig-primary full-width" type="submit">학급 프로필 저장</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 1: 스태프 프로필 수정 -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">📸 내 퇴계스타그램 프로필</h2>
+        <button type="button" class="modal-close" data-close-modal="profileModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="profileForm" class="modal-body">
+        <p class="modal-desc">아이패드나 기기 속 사진을 내 프로필 사진으로 올릴 수 있어요.</p>
+        <div class="profile-photo-editor">
+          <div class="profile-avatar-ring">
+            <div id="profileAvatarPreview" class="profile-avatar-preview">📸</div>
+          </div>
+          <input type="file" id="avatarFileInput" accept="image/*" class="hidden-file-input" />
+          <div class="profile-photo-actions">
+            <button type="button" id="pickAvatarPhotoBtn" class="btn-ig-primary">📷 내 사진에서 선택</button>
+            <button type="button" id="clearAvatarPhotoBtn" class="btn-outline-sm hidden">기본 아이콘으로</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="profileClass">반 / 소속</label>
+          <select id="profileClass" required></select>
+        </div>
+        <div class="form-group">
+          <button type="button" id="editClassProfileBtn" class="btn-outline-sm hidden">우리 반 학급 프로필 편집</button>
+          <label for="profileName">별명</label>
+          <input type="text" id="profileName" maxlength="12" placeholder="별명을 입력하세요" required />
+        </div>
+        <div class="form-group">
+          <label>기본 프로필 캐릭터 (사진 미설정 시 표시)</label>
+          <div id="avatarPicker" class="avatar-picker"></div>
+        </div>
+        <div class="profile-consent-link-row">
+          <button type="button" id="logoutBtn" class="btn-outline-sm hidden">로그아웃</button>
+          <button type="button" id="viewConsentFromProfileBtn" class="btn-outline-sm">🛡️ 내가 동의한 약속 다시 보기</button>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-ig-primary full-width">프로필 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 새 게시물 작성 -->
+  <div id="postModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="modal-card composer-card">
+      <div class="modal-header composer-header"><button type="button" class="modal-close" data-close-modal="postModal" aria-label="닫기">✕</button><h2 id="postModalTitle">새 게시물 만들기</h2><button type="submit" form="postForm" id="submitPostBtn" class="composer-share">공유하기</button></div>
+      <form id="postForm" class="modal-body composer-layout">
+        <div class="composer-preview">
+          <div id="postMediaFields">
+            <label for="postImageInput" id="mediaHelp">공유할 사진 고르기</label>
+            <div id="photoDropzone" class="photo-dropzone">
+              <input type="file" id="postImageInput" accept="image/*" class="hidden-file-input">
+              <div id="photoPlaceholder" class="photo-placeholder"><svg class="ui-icon" aria-hidden="true"><use href="#ui-camera"></use></svg><p><strong>우리의 순간을 담아 주세요</strong></p><button type="button" class="btn-ig-primary">기기에서 선택</button><span>사진은 자동 압축 · 쇼츠는 최대 60초, 12MB</span></div>
+              <div id="photoPreviewWrap" class="photo-preview-wrap hidden"><video id="videoPreview" class="hidden" muted controls playsinline></video><img id="photoPreviewImg" src="" alt="업로드 미리보기"><button type="button" id="removePhotoBtn" class="remove-photo-btn">사진 빼기 ✕</button></div>
+            </div>
+            <div id="photoFilterSection" class="photo-filter-section hidden"><span class="filter-label">사진 필터</span><div id="photoFilterBar" class="photo-filter-bar"></div></div>
+          </div>
+          <div id="composerReferencePreview" class="composer-reference-preview hidden"><svg class="ui-icon" aria-hidden="true"><use href="#ui-film"></use></svg><span>졸업 영상 참고</span><strong id="composerReferenceTitle">함께 볼 영상을 소개해 주세요</strong><small>YouTube 원본 영상으로 연결됩니다.</small></div>
+        </div>
+        <div class="composer-details">
+          <div id="composerIdentity" class="composer-identity"></div>
+          <div class="form-group composer-caption"><label for="postCaption">문구 작성</label><textarea id="postCaption" rows="4" maxlength="300" placeholder="이 순간에 담긴 이야기를 들려주세요…" required></textarea><div id="hashtagBar" class="hashtag-bar"></div></div>
+          <div class="form-row-2"><div class="form-group"><label for="postFormat">공유 형식</label><select id="postFormat"><option value="photo">사진</option><option value="story">스토리</option><option value="short">쇼츠</option><option id="referenceFormatOption" value="reference" hidden disabled>참고 영상 · 관리자</option></select></div><div class="form-group"><label for="postVisibility">공개 범위</label><select id="postVisibility" aria-describedby="postVisibilityHelp"><option value="class">우리 반만</option><option value="public">전체 공개</option></select></div></div>
+          <small id="postVisibilityHelp" class="visibility-help">우리 반만 공유한 자료는 같은 반 친구와 교사가 볼 수 있어요.</small>
+          <div id="referenceFields" class="form-group hidden"><label for="referenceTitle">영상 제목</label><input id="referenceTitle" maxlength="120" placeholder="참고할 졸업 영상 제목"><label for="referenceUrl">YouTube 영상 주소</label><input id="referenceUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/watch?v=…"></div>
+          <div class="form-row-2"><div class="form-group"><label for="postCategory">게시물 분류</label><select id="postCategory" required></select></div><div class="form-group"><label for="postSection">영상 구간</label><select id="postSection" required></select></div></div>
+          <p class="composer-safety">함께 찍힌 친구의 동의를 확인하고, 개인정보가 담긴 내용은 올리지 마세요.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 3: 졸업 문구 제안하기 -->
+  <div id="phraseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="phraseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="phraseModalTitle">새 문구 제안</h2>
+        <button type="button" class="modal-close" data-close-modal="phraseModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="phraseForm" class="modal-body">
+        <div class="form-group">
+          <label for="phraseSection">어느 장면에 나올 문구인가요?</label>
+          <select id="phraseSection" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="phraseText">자막 문구 (최대 60자)</label>
+          <input type="text" id="phraseText" maxlength="60" placeholder="예: 키는 자랐고, 마음은 더 자랐습니다" required />
+        </div>
+
+        <div class="form-group">
+          <label>영상 자막 미리보기</label>
+          <div class="cinema-preview">
+            <span id="previewSectionBadge" class="cinema-badge">🌅 오프닝</span>
+            <p id="previewPhraseText" class="cinema-caption">여기에 입력한 문구가 영화 자막처럼 표시됩니다</p>
+            <span class="cinema-sub">2026 퇴계초 6학년 졸업 기념 영상</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="phraseModal">취소</button>
+          <button type="submit" id="submitPhraseBtn" class="btn-ig-primary">문구 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 4: 배경음악 추천하기 -->
+  <div id="songModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="songModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="songModalTitle">새 음악 추천</h2>
+        <button type="button" class="modal-close" data-close-modal="songModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="songForm" class="modal-body">
+        <div class="form-group">
+          <label for="songMood">어떤 분위기의 장면인가요?</label>
+          <select id="songMood" required></select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="songTitle">노래 제목</label>
+            <input type="text" id="songTitle" maxlength="50" placeholder="예: 나의 사춘기에게" required />
+          </div>
+          <div class="form-group">
+            <label for="songArtist">가수 / 연주자</label>
+            <input type="text" id="songArtist" maxlength="40" placeholder="예: 볼빨간사춘기" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="songReason">추천 이유 (왜 우리 영상에 어울릴까요?)</label>
+          <textarea id="songReason" rows="2" maxlength="160" placeholder="예: 가사가 졸업할 때 기분과 딱 맞고 멜로디가 따뜻해요!" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="songYoutube">유튜브 링크 (선택사항 · 비워두면 자동 검색 링크 생성)</label>
+          <input type="url" id="songYoutube" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="songModal">취소</button>
+          <button type="submit" id="submitSongBtn" class="btn-ig-primary">노래 후보에 올리기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 5: 사진 크게 보기 라이트박스 -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" data-close-modal="lightboxModal" aria-label="닫기">✕</button>
+      <img id="lightboxImg" src="" alt="확대 사진" />
+      <div class="lightbox-info">
+        <div id="lightboxMeta" class="lightbox-meta"></div>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 6: 게시물 신고하기 -->
+  <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="reportModalTitle">🚨 선생님께 게시물 신고하기</h2>
+        <button type="button" class="modal-close" data-close-modal="reportModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="reportForm" class="modal-body">
+        <input type="hidden" id="reportPostId" value="" />
+        <p class="modal-desc">비방·욕설, 저격글, 허위사실, 사진 도용이나 동의 없는 사진이 보이면 바로 알려주세요. 선생님 관리자 화면에 즉시 접수됩니다.</p>
+        <div class="form-group">
+          <label for="reportReason">신고 사유</label>
+          <select id="reportReason" required></select>
+        </div>
+        <div class="form-group">
+          <label for="reportDetail">자세한 설명 (선택)</label>
+          <textarea id="reportDetail" rows="2" maxlength="200" placeholder="예: 제 허락 없이 올라온 사진이에요. 내려주세요."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-close-modal="reportModal">취소</button>
+          <button type="submit" id="submitReportBtn" class="btn-danger">신고 접수하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 7: 선생님 관리자 모드 -->
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">⚙️ 선생님 관리자 모드</h2>
+        <button type="button" class="modal-close" data-close-modal="adminModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="admin-pin-box">
+          <label class="demo-pin" for="adminPinInput">관리자 PIN 번호</label>
+          <div class="pin-row">
+            <input class="demo-pin" type="password" id="adminPinInput" maxlength="20" placeholder="미리보기 PIN: 2026" value="" />
+            <button type="button" id="copySummaryBtn" class="btn-outline-sm">📋 투표 결과 요약 복사</button>
+          </div>
+          <small id="adminConsentSummary">사전 동의서 서명 기록: 불러오는 중...</small>
+        </div>
+
+        <form id="adminSettingsForm" class="admin-section">
+          <h3>공지 및 투표 설정</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="adminVotingOpen">문구·음악 투표 상태</label>
+              <select id="adminVotingOpen">
+                <option value="true">🟢 투표 진행 중</option>
+                <option value="false">🔒 투표 마감</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adminNoticeInput">상단 공지 문구</label>
+            <input type="text" id="adminNoticeInput" maxlength="120" />
+          </div>
+          <div class="admin-actions-row">
+            <button type="submit" class="btn-ig-primary">설정 저장하기</button>
+            <button type="button" id="resetDemoBtn" class="btn-ghost hidden">미리보기 데이터 초기화</button>
+          </div>
+        </form>
+
+        <div class="admin-section">
+          <h3>🚨 학생 신고 접수 내역</h3>
+          <div id="adminReportsList" class="moderation-list"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3>🧹 게시물·문구·음악 관리 (부적절한 글 삭제·숨김)</h3>
+          <div id="adminModerationList" class="moderation-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="storyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <div class="story-frame"><div class="story-heading"><strong id="storyTitle"></strong><button type="button" data-close-modal="storyModal" aria-label="스토리 닫기">✕</button></div>
+      <img id="storyPhoto" alt="학생이 공유한 스토리"><p id="storyCaption"></p>
+      <nav aria-label="스토리 이동"><button id="prevStory">이전</button><span id="storyCounter"></span><button id="nextStory">다음</button></nav></div>
+  </div>
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ballots.js"></script>
+  <script src="js/reference-videos.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
